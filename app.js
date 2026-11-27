@@ -1,0 +1,4568 @@
+/**
+ * SOLAR PV & ENERGY STORAGE MANAGEMENT SYSTEM
+ * Subtitle: Solar Engineering & Operations
+ * Vanilla JavaScript ES6+ Application Core
+ */
+
+(function () {
+  'use strict';
+
+  // ==========================================================================
+  // 1. DATA DICTIONARY & FIELD SPECIFICATIONS
+  // The exact 12 original column names from the source Excel workbook:
+  // 1. Plant ID
+  // 2. Customer / Owner Name
+  // 3. Site Address
+  // 4. Commissioning Date
+  // 5. DC Capacity (kWp)
+  // 6. Inverter Capacity (kW AC)
+  // 7. DC/AC Ratio
+  // 8. Battery Capacity (kWh)
+  // 9. Battery Power (kW)
+  // 10. Grid Connection
+  // 11. System Status
+  // 12. Grid Operator
+  // ==========================================================================
+
+  const FIELDS = {
+    PLANT_ID: "Plant ID",
+    CUSTOMER: "Customer / Owner Name",
+    ADDRESS: "Site Address",
+    COMMISSIONING_DATE: "Commissioning Date",
+    DC_CAPACITY: "DC Capacity (kWp)",
+    INVERTER_CAPACITY: "Inverter Capacity (kW AC)",
+    DC_AC_RATIO: "DC/AC Ratio",
+    BATTERY_CAPACITY: "Battery Capacity (kWh)",
+    BATTERY_POWER: "Battery Power (kW)",
+    GRID_CONNECTION: "Grid Connection",
+    SYSTEM_STATUS: "System Status",
+    GRID_OPERATOR: "Grid Operator"
+  };
+
+  const PLATFORMS = {
+    SINENG: "Sineng - EnjoySolar",
+    HUAWEI: "Huawei - FusionSolar",
+    SUNGROW: "Sungrow - iSolarCloud",
+    GOODWE: "Goodwe - SEMS+"
+  };
+
+  const CATEGORIES = {
+    STANDARD: "Solar Installation Registry",
+    EPC_PARTNER: "EPC Partner Registry"
+  };
+
+  // ==========================================================================
+  // 2. HISTORICAL PORTFOLIO WORKSHEET SNAPSHOT (Exact values preserved)
+  // ==========================================================================
+  const PORTFOLIO_SNAPSHOT = {
+    title: "SOLAR PV & ENERGY STORAGE REGISTER",
+    company: "Solar Engineering & Operations",
+    version: "v1.0",
+    lastUpdated: "2026-07-21",
+    totalDcCapacity: 945.8900000000002,
+    totalInverterCapacity: 788.0,
+    overallRatioFormula: "=B7/B8",
+    overallRatioCalculated: 1.20036802,
+    totalStorageCapacity: 27.900000000000002
+  };
+
+  // ==========================================================================
+  // 3. COMPLETE SEED DATA (38 Original Records Preserved with 100% Precision)
+  // ==========================================================================
+  const SEED_DATA = [
+    // ------------------------------------------------------------------------
+    // SHEET 1: Sineng - EnjoySolar (Table 1: Solar_Installation_Registry_Sineng, 22 rows)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "EPE240143",
+      [FIELDS.CUSTOMER]: "N. R. Priyadarshana",
+      [FIELDS.ADDRESS]: "No. 123/1, Ihala Bope, Padukka",
+      [FIELDS.COMMISSIONING_DATE]: "2024-09-02",
+      [FIELDS.DC_CAPACITY]: 9.36,
+      [FIELDS.INVERTER_CAPACITY]: 8.0,
+      [FIELDS.DC_AC_RATIO]: "=E2/F2",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240151",
+      [FIELDS.CUSTOMER]: "J M Gnanendrasinghe",
+      [FIELDS.ADDRESS]: "No. 327/1, New Kandy Road, Malabe",
+      [FIELDS.COMMISSIONING_DATE]: "2024-08-28",
+      [FIELDS.DC_CAPACITY]: 20.535,
+      [FIELDS.INVERTER_CAPACITY]: 20.0,
+      [FIELDS.DC_AC_RATIO]: "=E3/F3",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240164",
+      [FIELDS.CUSTOMER]: "R. M. Palitha Wijaya Kumara",
+      [FIELDS.ADDRESS]: "Murutalawa Dambavinna, Welimada",
+      [FIELDS.COMMISSIONING_DATE]: "2024-10-09",
+      [FIELDS.DC_CAPACITY]: 20.475,
+      [FIELDS.INVERTER_CAPACITY]: 20.0,
+      [FIELDS.DC_AC_RATIO]: "=E4/F4",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Offline",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240180",
+      [FIELDS.CUSTOMER]: "R M Bindusara",
+      [FIELDS.ADDRESS]: "No. 39, Godapola, Kiula",
+      [FIELDS.COMMISSIONING_DATE]: "2024-02-21",
+      [FIELDS.DC_CAPACITY]: 10.53,
+      [FIELDS.INVERTER_CAPACITY]: 10.0,
+      [FIELDS.DC_AC_RATIO]: "=E5/F5",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250004",
+      [FIELDS.CUSTOMER]: "H. P. D. Madurangi",
+      [FIELDS.ADDRESS]: "No. 3/486, Gonawala RD, Kelaniya",
+      [FIELDS.COMMISSIONING_DATE]: "2025-03-12",
+      [FIELDS.DC_CAPACITY]: 8.88,
+      [FIELDS.INVERTER_CAPACITY]: 10.0,
+      [FIELDS.DC_AC_RATIO]: "=E6/F6",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250021",
+      [FIELDS.CUSTOMER]: "N. R Priyadarshana",
+      [FIELDS.ADDRESS]: "No. 81/5, Horana Road, Padukka",
+      [FIELDS.COMMISSIONING_DATE]: "2025-07-15",
+      [FIELDS.DC_CAPACITY]: 49.815,
+      [FIELDS.INVERTER_CAPACITY]: 40.0,
+      [FIELDS.DC_AC_RATIO]: "=E7/F7",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250022",
+      [FIELDS.CUSTOMER]: "R. A. S Amarasiri",
+      [FIELDS.ADDRESS]: "No. 104/19, Graceland Circular RD, Horana",
+      [FIELDS.COMMISSIONING_DATE]: "2025-06-06",
+      [FIELDS.DC_CAPACITY]: 16.52,
+      [FIELDS.INVERTER_CAPACITY]: 12.0,
+      [FIELDS.DC_AC_RATIO]: "=E8/F8",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250029",
+      [FIELDS.CUSTOMER]: "H. V. M. Ariyasena",
+      [FIELDS.ADDRESS]: "No. 30, Gemunu Mawatha, Attidiya, Dehiwala",
+      [FIELDS.COMMISSIONING_DATE]: "2025-07-30",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E9/F9",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250047",
+      [FIELDS.CUSTOMER]: "3Q International",
+      [FIELDS.ADDRESS]: "No. 328B, Kossina Junction, Kandaliyadda Paluwa RD, Ganemulla",
+      [FIELDS.COMMISSIONING_DATE]: "2025-05-05",
+      [FIELDS.DC_CAPACITY]: 114.39,
+      [FIELDS.INVERTER_CAPACITY]: 90.0,
+      [FIELDS.DC_AC_RATIO]: "=E10/F10",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250054",
+      [FIELDS.CUSTOMER]: "S. P. M. Kaushan",
+      [FIELDS.ADDRESS]: "No. 148/4/3, Belummahara, Mudungoda",
+      [FIELDS.COMMISSIONING_DATE]: "2025-07-28",
+      [FIELDS.DC_CAPACITY]: 49.89,
+      [FIELDS.INVERTER_CAPACITY]: 40.0,
+      [FIELDS.DC_AC_RATIO]: "=E11/F11",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250056",
+      [FIELDS.CUSTOMER]: "Mr.S.M.S.P.N.Jayathilaka",
+      [FIELDS.ADDRESS]: "No. 35, Yodayakanatta Road, Alwis Town, Hendala, Wattala",
+      [FIELDS.COMMISSIONING_DATE]: "2025-09-04",
+      [FIELDS.DC_CAPACITY]: 9.36,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E12/F12",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250060",
+      [FIELDS.CUSTOMER]: "Lanka Ravi Vimukthi",
+      [FIELDS.ADDRESS]: "Obadayagama, Pothanegama, Anuradhapura",
+      [FIELDS.COMMISSIONING_DATE]: "2025-12-25",
+      [FIELDS.DC_CAPACITY]: 595.2,
+      [FIELDS.INVERTER_CAPACITY]: 500.0,
+      [FIELDS.DC_AC_RATIO]: "=E13/F13",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250065",
+      [FIELDS.CUSTOMER]: "G. Nazeera Kitchil",
+      [FIELDS.ADDRESS]: "No. 493, Millenium City, Oruwala, Athurugiriya",
+      [FIELDS.COMMISSIONING_DATE]: "2025-11-20",
+      [FIELDS.DC_CAPACITY]: 5.58,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E14/F14",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE250073",
+      [FIELDS.CUSTOMER]: "P. D. Asanka",
+      [FIELDS.ADDRESS]: "No. 176/143/A Kaduru Enda RD, Sekkupola Gedara Kumbuka, West Gonapola",
+      [FIELDS.COMMISSIONING_DATE]: "2025-12-05",
+      [FIELDS.DC_CAPACITY]: 5.535,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E15/F15",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260025",
+      [FIELDS.CUSTOMER]: "K. M. Jayasinghe",
+      [FIELDS.ADDRESS]: "No. 10/2, Rahula Place, M/C Road, Matale",
+      [FIELDS.COMMISSIONING_DATE]: "2026-04-30",
+      [FIELDS.DC_CAPACITY]: 5.2,
+      [FIELDS.INVERTER_CAPACITY]: 3.0,
+      [FIELDS.DC_AC_RATIO]: "=E16/F16",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260005",
+      [FIELDS.CUSTOMER]: "Malitha Kaushan",
+      [FIELDS.ADDRESS]: "-",
+      [FIELDS.COMMISSIONING_DATE]: "2026-04-27",
+      [FIELDS.DC_CAPACITY]: 5.2,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E17/F17",
+      [FIELDS.BATTERY_CAPACITY]: 9.3,
+      [FIELDS.BATTERY_POWER]: 5.04,
+      [FIELDS.GRID_CONNECTION]: "1P - OffGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260016",
+      [FIELDS.CUSTOMER]: "P. D. J. S. K. Gunawardana",
+      [FIELDS.ADDRESS]: "No. 127, Bandaragama Rd, Jabureliya, Madapatha.",
+      [FIELDS.COMMISSIONING_DATE]: "2026-05-04",
+      [FIELDS.DC_CAPACITY]: 4.96,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E18/F18",
+      [FIELDS.BATTERY_CAPACITY]: 9.3,
+      [FIELDS.BATTERY_POWER]: 5.04,
+      [FIELDS.GRID_CONNECTION]: "1P - OffGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260017",
+      [FIELDS.CUSTOMER]: "W. A. P. Botheju",
+      [FIELDS.ADDRESS]: "No. 372, Gamameda RD, Ja-Ela",
+      [FIELDS.COMMISSIONING_DATE]: "2025-11-11",
+      [FIELDS.DC_CAPACITY]: 5.58,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E19/F19",
+      [FIELDS.BATTERY_CAPACITY]: 9.3,
+      [FIELDS.BATTERY_POWER]: 5.04,
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260020",
+      [FIELDS.CUSTOMER]: "W.G. Rohitha Fonseka",
+      [FIELDS.ADDRESS]: "12, 1ST Lane, Rampart Road, Ethul Kotte",
+      [FIELDS.COMMISSIONING_DATE]: "2026-08-12",
+      [FIELDS.DC_CAPACITY]: 7.28,
+      [FIELDS.INVERTER_CAPACITY]: 6.0,
+      [FIELDS.DC_AC_RATIO]: "=E20/F20",
+      [FIELDS.BATTERY_CAPACITY]: 9.3,
+      [FIELDS.BATTERY_POWER]: 5.04,
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260062",
+      [FIELDS.CUSTOMER]: "Darshika Madurangi",
+      [FIELDS.ADDRESS]: "Gonawala Rd, Gonawala",
+      [FIELDS.COMMISSIONING_DATE]: "2026-08-20",
+      [FIELDS.DC_CAPACITY]: 3.33,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E21/F21",
+      [FIELDS.BATTERY_CAPACITY]: 4.5,
+      [FIELDS.BATTERY_POWER]: 4.8,
+      [FIELDS.GRID_CONNECTION]: "1P - OffGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260058",
+      [FIELDS.CUSTOMER]: "H.T.C Perera",
+      [FIELDS.ADDRESS]: "1/30 Mangala Lane, Bangalawatta Kottawa, Pannipitiya",
+      [FIELDS.COMMISSIONING_DATE]: "2026-08-14",
+      [FIELDS.DC_CAPACITY]: 5.12,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E22/F22",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE260064",
+      [FIELDS.CUSTOMER]: "Mahesh Nanayakara",
+      [FIELDS.ADDRESS]: "Haritha Place, Yakkala Road, Gampaha",
+      [FIELDS.COMMISSIONING_DATE]: "2026-08-10",
+      [FIELDS.DC_CAPACITY]: 5.24,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E23/F23",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "LECO",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "Solar_Installation_Registry_Sineng",
+      _category: CATEGORIES.STANDARD
+    },
+
+    // ------------------------------------------------------------------------
+    // SHEET 1: Sineng Table 2: EPC Partner Registry (1 row)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "N/A",
+      [FIELDS.CUSTOMER]: "T J L D Lakmal",
+      [FIELDS.ADDRESS]: "568/3A, Church Rd, Gonawala, Kelaniya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-12-05",
+      [FIELDS.DC_CAPACITY]: 5.355,
+      [FIELDS.INVERTER_CAPACITY]: 6.0,
+      [FIELDS.DC_AC_RATIO]: "=E27/F27",
+      [FIELDS.BATTERY_CAPACITY]: 4.5,
+      [FIELDS.BATTERY_POWER]: 4.8,
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid / Hybrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "",
+      _platform: PLATFORMS.SINENG,
+      _sourceWorksheet: PLATFORMS.SINENG,
+      _sourceTable: "EPC_Partner_Registry_Hybrid_Sineng",
+      _category: CATEGORIES.EPC_PARTNER
+    },
+
+    // ------------------------------------------------------------------------
+    // SHEET 2: Huawei - FusionSolar (Table 1: Solar_Installation_Registry_Huawei, 11 rows)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "EPE240001",
+      [FIELDS.CUSTOMER]: "D. K. M. Karunathilake",
+      [FIELDS.ADDRESS]: "No. 121/2, Nikakotuwa Watte, Samandawa Road, Aluviharaya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-01-07",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E2/F2",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240002",
+      [FIELDS.CUSTOMER]: "H. D. L. H. K. Sumanaweera",
+      [FIELDS.ADDRESS]: "2/374, Big City, Peellawatta, Andiambalama, Minuwangoda",
+      [FIELDS.COMMISSIONING_DATE]: "2024-04-26",
+      [FIELDS.DC_CAPACITY]: 12.21,
+      [FIELDS.INVERTER_CAPACITY]: 10.0,
+      [FIELDS.DC_AC_RATIO]: "=E3/F3",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240006",
+      [FIELDS.CUSTOMER]: "Harigama Conference Society",
+      [FIELDS.ADDRESS]: "Sasuna Senasuna, Galkadawala Road, Katukeliyawa, Anuradhapura",
+      [FIELDS.COMMISSIONING_DATE]: "2024-01-06",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E4/F4",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240008",
+      [FIELDS.CUSTOMER]: "Indika Deepani",
+      [FIELDS.ADDRESS]: "No. 247/4/9, Old Gampaha Road, Kandaliyaddapaluwa, Ganemulla",
+      [FIELDS.COMMISSIONING_DATE]: "2024-03-16",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E5/F5",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240014",
+      [FIELDS.CUSTOMER]: "W. D. I. Sujeewa Jayalal Abeysekara",
+      [FIELDS.ADDRESS]: "No. 18/531, Daluwakotuwa, Kochchikade",
+      [FIELDS.COMMISSIONING_DATE]: "2024-02-25",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E6/F6",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240017",
+      [FIELDS.CUSTOMER]: "L. P. N. M. Gunathilake",
+      [FIELDS.ADDRESS]: "No. 495/A, Kohalwila Road, Gonawala, Kelaniya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-04-21",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E7/F7",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240021",
+      [FIELDS.CUSTOMER]: "W. A. D. L. De Silva",
+      [FIELDS.ADDRESS]: "No. 135/2, Anderson Road, Dehiwala",
+      [FIELDS.COMMISSIONING_DATE]: "2024-04-05",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E8/F8",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240033",
+      [FIELDS.CUSTOMER]: "W G Chandrasiri",
+      [FIELDS.ADDRESS]: "No. 219/6, Moratuhena Road, Athurugiriya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-06-23",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E9/F9",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240038",
+      [FIELDS.CUSTOMER]: "Harigama Conference Society",
+      [FIELDS.ADDRESS]: "No. 98, Mailagama, Sella Katharagama",
+      [FIELDS.COMMISSIONING_DATE]: "2025-05-28",
+      [FIELDS.DC_CAPACITY]: 6.105,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E10/F10",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240045",
+      [FIELDS.CUSTOMER]: "M. W. L. Priyantha",
+      [FIELDS.ADDRESS]: "No. 76/E, Pansala Road, Rukmale, Pannipitiya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-06-26",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E11/F11",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240261",
+      [FIELDS.CUSTOMER]: "K. D. S. Jayawardana",
+      [FIELDS.ADDRESS]: "No. 240/2, Binthembura, Kalundewa Road, Dambulla",
+      [FIELDS.COMMISSIONING_DATE]: "2025-04-08",
+      [FIELDS.DC_CAPACITY]: 44.28,
+      [FIELDS.INVERTER_CAPACITY]: 35.0,
+      [FIELDS.DC_AC_RATIO]: "=E12/F12",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "Solar_Installation_Registry_Huawei",
+      _category: CATEGORIES.STANDARD
+    },
+
+    // ------------------------------------------------------------------------
+    // SHEET 2: Huawei Table 2: EPC Partner Registry (1 row)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "N/A",
+      [FIELDS.CUSTOMER]: "Mr. Dhanajaya",
+      [FIELDS.ADDRESS]: "-",
+      [FIELDS.COMMISSIONING_DATE]: "2024-04-21",
+      [FIELDS.DC_CAPACITY]: "-",
+      [FIELDS.INVERTER_CAPACITY]: "-",
+      [FIELDS.DC_AC_RATIO]: "-",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "",
+      _platform: PLATFORMS.HUAWEI,
+      _sourceWorksheet: PLATFORMS.HUAWEI,
+      _sourceTable: "EPC_Partner_Registry_Hybrid_Huawei",
+      _category: CATEGORIES.EPC_PARTNER
+    },
+
+    // ------------------------------------------------------------------------
+    // SHEET 3: Sungrow - iSolarCloud (Table 1: Solar_Installation_Registry_Sungrow, 2 rows)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "EPE240003",
+      [FIELDS.CUSTOMER]: "E. C. Perera",
+      [FIELDS.ADDRESS]: "No. 80, Rukmale, Pannipitiya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-01-20",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E2/F2",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SUNGROW,
+      _sourceWorksheet: PLATFORMS.SUNGROW,
+      _sourceTable: "Solar_Installation_Registry_Sungrow",
+      _category: CATEGORIES.STANDARD
+    },
+    {
+      [FIELDS.PLANT_ID]: "EPE240004",
+      [FIELDS.CUSTOMER]: "E. I. D Perera",
+      [FIELDS.ADDRESS]: "No. 80/B, Temple Road, Rukmale, Pannipitiya",
+      [FIELDS.COMMISSIONING_DATE]: "2024-04-22",
+      [FIELDS.DC_CAPACITY]: 5.55,
+      [FIELDS.INVERTER_CAPACITY]: 5.0,
+      [FIELDS.DC_AC_RATIO]: "=E3/F3",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "1P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.SUNGROW,
+      _sourceWorksheet: PLATFORMS.SUNGROW,
+      _sourceTable: "Solar_Installation_Registry_Sungrow",
+      _category: CATEGORIES.STANDARD
+    },
+
+    // ------------------------------------------------------------------------
+    // SHEET 4: Goodwe - SEMS+ (Table 1: Solar_Installation_Registry_Goodwe, 1 row)
+    // ------------------------------------------------------------------------
+    {
+      [FIELDS.PLANT_ID]: "EPE240015",
+      [FIELDS.CUSTOMER]: "S. T. Dharmasiri",
+      [FIELDS.ADDRESS]: "No. 100/7/2, Amarasinghe MW, Arukwaththa, Padukka",
+      [FIELDS.COMMISSIONING_DATE]: "2024-02-05",
+      [FIELDS.DC_CAPACITY]: 9.99,
+      [FIELDS.INVERTER_CAPACITY]: 8.0,
+      [FIELDS.DC_AC_RATIO]: "=E2/F2",
+      [FIELDS.BATTERY_CAPACITY]: "-",
+      [FIELDS.BATTERY_POWER]: "-",
+      [FIELDS.GRID_CONNECTION]: "3P - OnGrid",
+      [FIELDS.SYSTEM_STATUS]: "Operational",
+      [FIELDS.GRID_OPERATOR]: "CEB",
+      _platform: PLATFORMS.GOODWE,
+      _sourceWorksheet: PLATFORMS.GOODWE,
+      _sourceTable: "Solar_Installation_Registry_Goodwe",
+      _category: CATEGORIES.STANDARD
+    }
+  ];
+
+  // ==========================================================================
+  // 4. UTILITIES & SAFE DOM FORMATTING
+  // ==========================================================================
+  const STORAGE_KEY = "SOLAR_PV_MANAGEMENT_DATA_V1";
+
+  function escapeHTML(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function parseNumeric(val) {
+    if (val === null || val === undefined || val === "" || val === "-") return null;
+    if (typeof val === "number") return isNaN(val) ? null : val;
+    const cleanStr = String(val).replace(/,/g, "").trim();
+    const num = parseFloat(cleanStr);
+    return isNaN(num) ? null : num;
+  }
+
+  function formatNumeric(val, decimals = 2) {
+    const num = parseNumeric(val);
+    if (num === null) return val === "" ? '<span class="cell-dash">-</span>' : escapeHTML(val);
+    return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: decimals });
+  }
+
+  function formatDCACRatio(val, record) {
+    // If val is a formula string like "=E2/F2" or numeric, calculate dynamically from DC and AC
+    if (record) {
+      const dc = parseNumeric(record[FIELDS.DC_CAPACITY]);
+      const ac = parseNumeric(record[FIELDS.INVERTER_CAPACITY]);
+      if (dc !== null && ac !== null && ac > 0) {
+        return (dc / ac).toFixed(2);
+      }
+    }
+    const num = parseNumeric(val);
+    if (num !== null) return num.toFixed(2);
+    if (typeof val === "string" && val.startsWith("=")) {
+      // If formula cannot be evaluated due to missing values
+      return `<span title="Original formula: ${escapeHTML(val)}">${escapeHTML(val)}</span>`;
+    }
+    return val === "-" ? '<span class="cell-dash">-</span>' : escapeHTML(val);
+  }
+
+  function getSiteImageKey(record) {
+    if (!record) return "";
+    const plantId = (record[FIELDS.PLANT_ID] || "").trim();
+    if (plantId && plantId.toUpperCase() !== "N/A") {
+      return `plant:${plantId.toUpperCase()}`;
+    }
+    const customer = (record[FIELDS.CUSTOMER] || "").trim().toLowerCase();
+    const platform = (record._platform || "").trim().toLowerCase();
+    return `partner:${platform}:${customer}`;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "0 KB";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function sanitizeFileName(name) {
+    return String(name || "site").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim() || "site";
+  }
+
+  // ==========================================================================
+  // 4B. SITE MEDIA & DOCUMENT STORAGE MANAGER (IndexedDB: Photos + Net Meter PDFs)
+  // ==========================================================================
+  class SiteImageManager {
+    constructor() {
+      this.dbName = "SOLAR_PV_SITE_IMAGES_DB";
+      this.storeName = "images";
+      this.netMeterStoreName = "netMeterDocs";
+      this.db = null;
+      this.counts = new Map();
+      this.totalCount = 0;
+      this.totalBytes = 0;
+      this.netMeterDocs = new Map();
+      this.netMeterCount = 0;
+      this.netMeterBytes = 0;
+    }
+
+    init() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          console.warn("IndexedDB is not supported in this browser.");
+          resolve();
+          return;
+        }
+        const request = indexedDB.open(this.dbName, 2);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(this.storeName)) {
+            const store = db.createObjectStore(this.storeName, { keyPath: "id" });
+            store.createIndex("siteKey", "siteKey", { unique: false });
+          }
+          if (!db.objectStoreNames.contains(this.netMeterStoreName)) {
+            db.createObjectStore(this.netMeterStoreName, { keyPath: "siteKey" });
+          }
+        };
+        request.onsuccess = async (e) => {
+          this.db = e.target.result;
+          await this.refreshStats();
+          resolve();
+        };
+        request.onerror = () => {
+          console.warn("Failed to open IndexedDB for site media.");
+          resolve();
+        };
+      });
+    }
+
+    async refreshStats() {
+      if (!this.db) return;
+      return new Promise((resolve) => {
+        const tx = this.db.transaction([this.storeName, this.netMeterStoreName], "readonly");
+        const imgReq = tx.objectStore(this.storeName).getAll();
+        const pdfReq = tx.objectStore(this.netMeterStoreName).getAll();
+
+        imgReq.onsuccess = () => {
+          const all = imgReq.result || [];
+          this.counts.clear();
+          this.totalCount = all.length;
+          this.totalBytes = 0;
+          all.forEach(item => {
+            this.counts.set(item.siteKey, (this.counts.get(item.siteKey) || 0) + 1);
+            this.totalBytes += item.size || 0;
+          });
+        };
+
+        pdfReq.onsuccess = () => {
+          const docs = pdfReq.result || [];
+          this.netMeterDocs.clear();
+          this.netMeterCount = docs.length;
+          this.netMeterBytes = 0;
+          docs.forEach(doc => {
+            this.netMeterDocs.set(doc.siteKey, {
+              fileName: doc.fileName,
+              size: doc.size || 0,
+              createdAt: doc.createdAt
+            });
+            this.netMeterBytes += doc.size || 0;
+          });
+        };
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    getCount(record) {
+      return this.counts.get(getSiteImageKey(record)) || 0;
+    }
+
+    hasNetMeterDoc(record) {
+      return this.netMeterDocs.has(getSiteImageKey(record));
+    }
+
+    getNetMeterMeta(record) {
+      return this.netMeterDocs.get(getSiteImageKey(record)) || null;
+    }
+
+    async addImages(record, fileList) {
+      if (!this.db) {
+        AppUI.showToast("Image storage (IndexedDB) is unavailable in this browser.", "danger");
+        return 0;
+      }
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
+      if (files.length === 0) return 0;
+
+      const siteKey = getSiteImageKey(record);
+      const items = [];
+      for (const file of files) {
+        const buffer = await file.arrayBuffer();
+        items.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+          siteKey,
+          plantId: record[FIELDS.PLANT_ID] || "N/A",
+          customer: record[FIELDS.CUSTOMER] || "",
+          fileName: file.name,
+          mimeType: file.type || "image/jpeg",
+          size: file.size || buffer.byteLength,
+          buffer,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      await new Promise((resolve, reject) => {
+        const tx = this.db.transaction(this.storeName, "readwrite");
+        const store = tx.objectStore(this.storeName);
+        items.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+
+      await this.refreshStats();
+      return items.length;
+    }
+
+    async getImages(record) {
+      return this.getImagesByKey(getSiteImageKey(record));
+    }
+
+    async getImagesByKey(siteKey) {
+      if (!this.db || !siteKey) return [];
+      return new Promise((resolve) => {
+        const tx = this.db.transaction(this.storeName, "readonly");
+        const index = tx.objectStore(this.storeName).index("siteKey");
+        const req = index.getAll(siteKey);
+        req.onsuccess = () => {
+          const res = (req.result || []).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+          resolve(res);
+        };
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async getAllImages() {
+      if (!this.db) return [];
+      return new Promise((resolve) => {
+        const tx = this.db.transaction(this.storeName, "readonly");
+        const req = tx.objectStore(this.storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async deleteImage(id) {
+      if (!this.db) return;
+      await new Promise((resolve) => {
+        const tx = this.db.transaction(this.storeName, "readwrite");
+        tx.objectStore(this.storeName).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      await this.refreshStats();
+    }
+
+    async deleteBySiteKey(siteKey) {
+      if (!this.db || !siteKey) return;
+      const items = await this.getImagesByKey(siteKey);
+      await new Promise((resolve) => {
+        const tx = this.db.transaction([this.storeName, this.netMeterStoreName], "readwrite");
+        const imgStore = tx.objectStore(this.storeName);
+        items.forEach(item => imgStore.delete(item.id));
+        tx.objectStore(this.netMeterStoreName).delete(siteKey);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      await this.refreshStats();
+    }
+
+    async migrateSiteKey(oldKey, newRecord) {
+      const newKey = getSiteImageKey(newRecord);
+      if (!this.db || !oldKey || oldKey === newKey) return;
+      const items = await this.getImagesByKey(oldKey);
+      const oldDoc = await this.getNetMeterDocByKey(oldKey);
+      if (items.length === 0 && !oldDoc) return;
+      await new Promise((resolve) => {
+        const tx = this.db.transaction([this.storeName, this.netMeterStoreName], "readwrite");
+        const imgStore = tx.objectStore(this.storeName);
+        items.forEach(item => {
+          item.siteKey = newKey;
+          item.plantId = newRecord[FIELDS.PLANT_ID] || "N/A";
+          item.customer = newRecord[FIELDS.CUSTOMER] || "";
+          imgStore.put(item);
+        });
+        if (oldDoc) {
+          const pdfStore = tx.objectStore(this.netMeterStoreName);
+          pdfStore.delete(oldKey);
+          oldDoc.siteKey = newKey;
+          oldDoc.plantId = newRecord[FIELDS.PLANT_ID] || "N/A";
+          oldDoc.customer = newRecord[FIELDS.CUSTOMER] || "";
+          pdfStore.put(oldDoc);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      await this.refreshStats();
+    }
+
+    async saveNetMeterDoc(record, file) {
+      if (!this.db) {
+        AppUI.showToast("Document storage (IndexedDB) is unavailable in this browser.", "danger");
+        return false;
+      }
+      if (!file) return false;
+      const isPdf = file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
+        AppUI.showToast("Please select a valid PDF file for the Net Meter document.", "danger");
+        return false;
+      }
+
+      const siteKey = getSiteImageKey(record);
+      const buffer = await file.arrayBuffer();
+      const docRecord = {
+        siteKey,
+        plantId: record[FIELDS.PLANT_ID] || "N/A",
+        customer: record[FIELDS.CUSTOMER] || "",
+        fileName: file.name || "Net_Meter_Document.pdf",
+        mimeType: "application/pdf",
+        size: file.size || buffer.byteLength,
+        buffer,
+        createdAt: new Date().toISOString()
+      };
+
+      await new Promise((resolve, reject) => {
+        const tx = this.db.transaction(this.netMeterStoreName, "readwrite");
+        tx.objectStore(this.netMeterStoreName).put(docRecord);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+
+      await this.refreshStats();
+      return true;
+    }
+
+    async getNetMeterDoc(record) {
+      return this.getNetMeterDocByKey(getSiteImageKey(record));
+    }
+
+    async getNetMeterDocByKey(siteKey) {
+      if (!this.db || !siteKey) return null;
+      return new Promise((resolve) => {
+        const tx = this.db.transaction(this.netMeterStoreName, "readonly");
+        const req = tx.objectStore(this.netMeterStoreName).get(siteKey);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async getAllNetMeterDocs() {
+      if (!this.db) return [];
+      return new Promise((resolve) => {
+        const tx = this.db.transaction(this.netMeterStoreName, "readonly");
+        const req = tx.objectStore(this.netMeterStoreName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async deleteNetMeterDoc(record) {
+      const siteKey = getSiteImageKey(record);
+      if (!this.db || !siteKey) return;
+      await new Promise((resolve) => {
+        const tx = this.db.transaction(this.netMeterStoreName, "readwrite");
+        tx.objectStore(this.netMeterStoreName).delete(siteKey);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      await this.refreshStats();
+    }
+
+    async viewNetMeterDoc(record) {
+      const doc = await this.getNetMeterDoc(record);
+      if (!doc) {
+        AppUI.showToast("No Net Meter PDF uploaded for this site yet.", "info");
+        return;
+      }
+      const blob = new Blob([doc.buffer], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    async downloadNetMeterDoc(record) {
+      const doc = await this.getNetMeterDoc(record);
+      if (!doc) {
+        AppUI.showToast("No Net Meter PDF uploaded for this site yet.", "info");
+        return;
+      }
+      const blob = new Blob([doc.buffer], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${sanitizeFileName(record[FIELDS.PLANT_ID])}_${sanitizeFileName(record[FIELDS.CUSTOMER])}_NetMeter_${sanitizeFileName(doc.fileName)}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      AppUI.showToast(`Downloaded ${doc.fileName}`, "success");
+    }
+
+    async downloadAllNetMeterDocs(records, zipPrefix = "All_Net_Meter_PDFs") {
+      const allDocs = await this.getAllNetMeterDocs();
+      if (allDocs.length === 0) {
+        AppUI.showToast("No Net Meter PDF documents uploaded yet.", "info");
+        return;
+      }
+
+      const keyToRecord = new Map();
+      records.forEach(r => keyToRecord.set(getSiteImageKey(r), r));
+      const matched = allDocs.filter(doc => keyToRecord.has(doc.siteKey));
+      if (matched.length === 0) {
+        AppUI.showToast("No Net Meter PDFs found for the selected sites.", "info");
+        return;
+      }
+
+      if (typeof JSZip !== "undefined") {
+        const zip = new JSZip();
+        const usedNames = new Map();
+        matched.forEach(doc => {
+          const rec = keyToRecord.get(doc.siteKey);
+          const baseName = sanitizeFileName(`${rec[FIELDS.PLANT_ID]} - ${rec[FIELDS.CUSTOMER]} - ${doc.fileName}`);
+          const count = usedNames.get(baseName) || 0;
+          usedNames.set(baseName, count + 1);
+          const finalName = count === 0 ? baseName : `${count}_${baseName}`;
+          zip.file(finalName, new Blob([doc.buffer], { type: "application/pdf" }));
+        });
+        const content = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${zipPrefix}_${new Date().toISOString().split("T")[0]}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        AppUI.showToast(`Downloaded ${matched.length} Net Meter PDF(s) as ZIP.`, "success");
+      } else {
+        matched.forEach((doc, idx) => {
+          const rec = keyToRecord.get(doc.siteKey);
+          setTimeout(() => this.downloadNetMeterDoc(rec), idx * 250);
+        });
+        AppUI.showToast(`Downloading ${matched.length} Net Meter PDF(s)...`, "success");
+      }
+    }
+
+    toBlob(imgRecord) {
+      return new Blob([imgRecord.buffer], { type: imgRecord.mimeType || "image/jpeg" });
+    }
+
+    downloadSingle(imgRecord, siteRecord = null) {
+      const blob = this.toBlob(imgRecord);
+      const url = URL.createObjectURL(blob);
+      const prefix = siteRecord ? `${sanitizeFileName(siteRecord[FIELDS.PLANT_ID])}_` : "";
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${prefix}${sanitizeFileName(imgRecord.fileName)}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async downloadForSite(record) {
+      const images = await this.getImages(record);
+      if (images.length === 0) {
+        AppUI.showToast("No photos found for this site.", "info");
+        return;
+      }
+      if (images.length === 1) {
+        this.downloadSingle(images[0], record);
+        AppUI.showToast(`Downloaded ${images[0].fileName}`, "success");
+        return;
+      }
+
+      if (typeof JSZip !== "undefined") {
+        const zip = new JSZip();
+        const usedNames = new Map();
+        images.forEach(img => {
+          const clean = sanitizeFileName(img.fileName);
+          const count = usedNames.get(clean) || 0;
+          usedNames.set(clean, count + 1);
+          const finalName = count === 0 ? clean : `${count}_${clean}`;
+          zip.file(finalName, this.toBlob(img));
+        });
+        const content = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${sanitizeFileName(record[FIELDS.PLANT_ID])}_${sanitizeFileName(record[FIELDS.CUSTOMER])}_Photos.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        AppUI.showToast(`Downloaded ${images.length} photos as ZIP.`, "success");
+      } else {
+        images.forEach((img, idx) => {
+          setTimeout(() => this.downloadSingle(img, record), idx * 250);
+        });
+        AppUI.showToast(`Downloading ${images.length} photos...`, "success");
+      }
+    }
+
+    async downloadAllForRecords(records, zipPrefix = "All_Site_Photos") {
+      const allImages = await this.getAllImages();
+      if (allImages.length === 0) {
+        AppUI.showToast("No site photos uploaded yet.", "info");
+        return;
+      }
+
+      const keyToRecord = new Map();
+      records.forEach(r => keyToRecord.set(getSiteImageKey(r), r));
+
+      const matched = allImages.filter(img => keyToRecord.has(img.siteKey));
+      if (matched.length === 0) {
+        AppUI.showToast("No photos found for the selected sites.", "info");
+        return;
+      }
+
+      if (typeof JSZip !== "undefined") {
+        const zip = new JSZip();
+        const folderCounts = new Map();
+        const siteFolders = new Set();
+
+        matched.forEach(img => {
+          const rec = keyToRecord.get(img.siteKey);
+          const folderName = sanitizeFileName(`${rec[FIELDS.PLANT_ID]} - ${rec[FIELDS.CUSTOMER]}`);
+          siteFolders.add(folderName);
+          const folder = zip.folder(folderName);
+          const fileKey = `${folderName}/${img.fileName}`;
+          const count = folderCounts.get(fileKey) || 0;
+          folderCounts.set(fileKey, count + 1);
+          const cleanName = sanitizeFileName(img.fileName);
+          const finalName = count === 0 ? cleanName : `${count}_${cleanName}`;
+          folder.file(finalName, this.toBlob(img));
+        });
+
+        const content = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${zipPrefix}_${new Date().toISOString().split("T")[0]}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        AppUI.showToast(`Downloaded ${matched.length} photos across ${siteFolders.size} site(s).`, "success");
+      } else {
+        matched.forEach((img, idx) => {
+          const rec = keyToRecord.get(img.siteKey);
+          setTimeout(() => this.downloadSingle(img, rec), idx * 250);
+        });
+        AppUI.showToast(`Downloading ${matched.length} photos...`, "success");
+      }
+    }
+  }
+
+  // ==========================================================================
+  // 5. DATA MANAGER & PERSISTENCE
+  // ==========================================================================
+  class DataManager {
+    constructor() {
+      this.records = [];
+      this.init();
+    }
+
+    init() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            this.records = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not read from LocalStorage, falling back to seed data", err);
+      }
+      this.resetToSeed();
+    }
+
+    save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.records));
+      } catch (err) {
+        console.error("Failed to save to LocalStorage", err);
+      }
+    }
+
+    resetToSeed() {
+      // Deep clone seed records
+      this.records = JSON.parse(JSON.stringify(SEED_DATA));
+      this.save();
+    }
+
+    getAll() {
+      return this.records;
+    }
+
+    get(index) {
+      return this.records[index] || null;
+    }
+
+    add(record) {
+      // Ensure default metadata
+      if (!record._platform) record._platform = PLATFORMS.SINENG;
+      if (!record._sourceWorksheet) record._sourceWorksheet = record._platform;
+      if (!record._category) record._category = CATEGORIES.STANDARD;
+      record._lastModified = new Date().toISOString();
+      this.records.unshift(record);
+      this.save();
+      return this.records[0];
+    }
+
+    update(index, updatedRecord) {
+      if (this.records[index]) {
+        updatedRecord._lastModified = new Date().toISOString();
+        this.records[index] = { ...this.records[index], ...updatedRecord };
+        this.save();
+        return this.records[index];
+      }
+      return null;
+    }
+
+    delete(index) {
+      if (this.records[index]) {
+        const removed = this.records.splice(index, 1);
+        this.save();
+        return removed[0];
+      }
+      return null;
+    }
+
+    calculateMetrics(recordSet = this.records) {
+      let totalDC = 0;
+      let totalAC = 0;
+      let totalBatteryCap = 0;
+      let totalBatteryPower = 0;
+      let operationalCount = 0;
+      let offlineCount = 0;
+      let hybridCount = 0;
+      let onGridCount = 0;
+      let offGridCount = 0;
+      let batterySystemsCount = 0;
+      let threePhaseCount = 0;
+
+      recordSet.forEach(r => {
+        const dc = parseNumeric(r[FIELDS.DC_CAPACITY]);
+        if (dc !== null) totalDC += dc;
+
+        const ac = parseNumeric(r[FIELDS.INVERTER_CAPACITY]);
+        if (ac !== null) totalAC += ac;
+
+        const bCap = parseNumeric(r[FIELDS.BATTERY_CAPACITY]);
+        if (bCap !== null) {
+          totalBatteryCap += bCap;
+          if (bCap > 0) batterySystemsCount++;
+        }
+
+        const bPow = parseNumeric(r[FIELDS.BATTERY_POWER]);
+        if (bPow !== null) totalBatteryPower += bPow;
+
+        const status = (r[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase();
+        if (status === "operational") operationalCount++;
+        else if (status === "offline") offlineCount++;
+
+        const grid = (r[FIELDS.GRID_CONNECTION] || "").toLowerCase();
+        if (grid.includes("hybrid")) hybridCount++;
+        if (grid.includes("ongrid")) onGridCount++;
+        if (grid.includes("offgrid")) offGridCount++;
+        if (grid.includes("3p")) threePhaseCount++;
+      });
+
+      const overallRatio = totalAC > 0 ? totalDC / totalAC : 0;
+
+      return {
+        totalInstallations: recordSet.length,
+        totalDC,
+        totalAC,
+        overallRatio,
+        totalBatteryCap,
+        totalBatteryPower,
+        operationalCount,
+        offlineCount,
+        hybridCount,
+        onGridCount,
+        offGridCount,
+        batterySystemsCount,
+        threePhaseCount
+      };
+    }
+  }
+
+  // ==========================================================================
+  // 6. SVG CHART RENDERING ENGINE (Pure Vanilla, Zero Node/Framework Dependency)
+  // ==========================================================================
+  class ChartEngine {
+    static clear(containerId) {
+      const el = document.getElementById(containerId);
+      if (el) el.innerHTML = "";
+    }
+
+    /**
+     * Render a professional horizontal/vertical bar chart with axes, grids, tooltips
+     */
+    static renderBarChart(containerId, data, options = {}) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+
+      const width = container.clientWidth || 450;
+      const height = options.height || 220;
+      const padding = { top: 20, right: 20, bottom: 40, left: 60 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+
+      const maxVal = Math.max(...data.map(d => d.value), 1);
+      const niceMax = Math.ceil(maxVal * 1.15);
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" class="svg-chart" style="max-height: ${height}px;">`;
+
+      // Horizontal grid lines (3 steps)
+      for (let i = 0; i <= 3; i++) {
+        const y = padding.top + chartHeight - (i / 3) * chartHeight;
+        const gridVal = ((niceMax / 3) * i).toFixed(niceMax > 10 ? 0 : 1);
+        svg += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${padding.left - 8}" y="${y + 4}" font-size="10" fill="#64748b" text-anchor="end" font-family="JetBrains Mono">${gridVal}</text>`;
+      }
+
+      const barWidth = Math.min(chartWidth / (data.length * 1.8), 44);
+      const gap = (chartWidth - barWidth * data.length) / (data.length + 1);
+
+      data.forEach((d, idx) => {
+        const x = padding.left + gap + idx * (barWidth + gap);
+        const barHeight = Math.max((d.value / niceMax) * chartHeight, 2);
+        const y = padding.top + chartHeight - barHeight;
+        const color = d.color || "#0284c7";
+
+        svg += `
+          <g class="chart-bar" data-label="${escapeHTML(d.label)}" data-val="${d.value} ${options.unit || ''}">
+            <rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="4" fill="${color}" />
+            <text x="${x + barWidth / 2}" y="${y - 6}" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="JetBrains Mono">
+              ${d.value.toLocaleString()}
+            </text>
+            <text x="${x + barWidth / 2}" y="${padding.top + chartHeight + 18}" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">
+              ${escapeHTML(d.shortLabel || d.label)}
+            </text>
+          </g>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      ChartEngine.attachTooltips(container);
+    }
+
+    /**
+     * Render Donut Chart with center summary
+     */
+    static renderDonutChart(containerId, data, options = {}) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+
+      const width = container.clientWidth || 450;
+      const height = options.height || 220;
+      const radius = Math.min(width, height) / 2 - 25;
+      const innerRadius = radius * 0.62;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      const total = data.reduce((acc, d) => acc + d.value, 0);
+      if (total === 0) {
+        container.innerHTML = `<div class="cell-dash" style="padding: 40px;">No data available</div>`;
+        return;
+      }
+
+      let startAngle = 0;
+      let svg = `<svg viewBox="0 0 ${width} ${height}" class="svg-chart" style="max-height: ${height}px;">`;
+
+      data.forEach(d => {
+        const sliceAngle = (d.value / total) * 2 * Math.PI;
+        const endAngle = startAngle + sliceAngle;
+
+        const x1 = cx + radius * Math.sin(startAngle);
+        const y1 = cy - radius * Math.cos(startAngle);
+        const x2 = cx + radius * Math.sin(endAngle);
+        const y2 = cy - radius * Math.cos(endAngle);
+
+        const x3 = cx + innerRadius * Math.sin(endAngle);
+        const y3 = cy - innerRadius * Math.cos(endAngle);
+        const x4 = cx + innerRadius * Math.sin(startAngle);
+        const y4 = cy - innerRadius * Math.cos(startAngle);
+
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+        const pathData = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+
+        const pct = ((d.value / total) * 100).toFixed(1);
+        svg += `
+          <path d="${pathData}" fill="${d.color}" class="chart-slice" data-label="${escapeHTML(d.label)}" data-val="${d.value} (${pct}%)" />
+        `;
+        startAngle = endAngle;
+      });
+
+      // Center text
+      svg += `
+        <text x="${cx}" y="${cy - 4}" font-size="18" font-weight="800" fill="#0f172a" text-anchor="middle" font-family="JetBrains Mono">${total}</text>
+        <text x="${cx}" y="${cy + 14}" font-size="10" font-weight="600" fill="#64748b" text-anchor="middle">${options.centerLabel || 'Total'}</text>
+      `;
+
+      svg += `</svg>`;
+
+      // Append legend
+      let legend = `<div class="chart-legend-box">`;
+      data.forEach(d => {
+        const pct = ((d.value / total) * 100).toFixed(0);
+        legend += `
+          <div class="legend-item">
+            <span class="legend-color-box" style="background-color: ${d.color};"></span>
+            <span>${escapeHTML(d.label)} (<strong>${d.value}</strong> • ${pct}%)</span>
+          </div>
+        `;
+      });
+      legend += `</div>`;
+
+      container.innerHTML = svg + legend;
+      ChartEngine.attachTooltips(container);
+    }
+
+    /**
+     * Render Area & Line Monthly Trend Chart
+     */
+    static renderTimelineChart(containerId, monthlyData, options = {}) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+
+      const width = container.clientWidth || 900;
+      const height = options.height || 260;
+      const padding = { top: 30, right: 40, bottom: 50, left: 60 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+
+      if (!monthlyData || monthlyData.length === 0) return;
+
+      const maxInstalls = Math.max(...monthlyData.map(m => m.installs), 1);
+      const maxDC = Math.max(...monthlyData.map(m => m.dc), 1);
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" class="svg-chart" style="max-height: ${height}px;">`;
+
+      // Background grid lines
+      for (let i = 0; i <= 4; i++) {
+        const y = padding.top + chartHeight - (i / 4) * chartHeight;
+        const instVal = Math.round((maxInstalls / 4) * i);
+        svg += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${padding.left - 8}" y="${y + 4}" font-size="10" fill="#64748b" text-anchor="end" font-family="JetBrains Mono">${instVal}</text>`;
+      }
+
+      const stepX = chartWidth / (monthlyData.length - 1 || 1);
+
+      // Construct points for installs line & area
+      const points = monthlyData.map((m, idx) => {
+        const x = padding.left + idx * stepX;
+        const y = padding.top + chartHeight - (m.installs / maxInstalls) * chartHeight;
+        return { x, y, ...m };
+      });
+
+      // Area Path
+      let areaD = `M ${points[0].x} ${padding.top + chartHeight} `;
+      points.forEach(p => { areaD += `L ${p.x} ${p.y} `; });
+      areaD += `L ${points[points.length - 1].x} ${padding.top + chartHeight} Z`;
+
+      svg += `<defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>`;
+      svg += `<path d="${areaD}" fill="url(#areaGrad)"/>`;
+
+      // Line Path
+      let lineD = `M ${points[0].x} ${points[0].y} `;
+      for (let i = 1; i < points.length; i++) {
+        lineD += `L ${points[i].x} ${points[i].y} `;
+      }
+      svg += `<path d="${lineD}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>`;
+
+      // Points & Dates
+      points.forEach(p => {
+        svg += `
+          <circle cx="${p.x}" cy="${p.y}" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" class="chart-point" data-label="${escapeHTML(p.month)}" data-val="${p.installs} sites (${p.dc.toFixed(1)} kWp)"/>
+          <text x="${p.x}" y="${padding.top + chartHeight + 20}" font-size="9" fill="#475569" text-anchor="middle" font-family="JetBrains Mono" transform="rotate(35, ${p.x}, ${padding.top + chartHeight + 20})">
+            ${escapeHTML(p.month)}
+          </text>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      ChartEngine.attachTooltips(container);
+    }
+
+    static attachTooltips(container) {
+      let tooltip = container.querySelector('.chart-tooltip');
+      if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.className = 'chart-tooltip';
+        tooltip.style.display = 'none';
+        container.appendChild(tooltip);
+      }
+
+      const elements = container.querySelectorAll('.chart-bar, .chart-slice, .chart-point');
+      elements.forEach(el => {
+        el.addEventListener('mouseenter', e => {
+          const label = el.getAttribute('data-label');
+          const val = el.getAttribute('data-val');
+          tooltip.innerHTML = `<strong>${label}</strong>: ${val}`;
+          tooltip.style.display = 'block';
+        });
+
+        el.addEventListener('mousemove', e => {
+          const rect = container.getBoundingClientRect();
+          tooltip.style.left = `${e.clientX - rect.left}px`;
+          tooltip.style.top = `${e.clientY - rect.top}px`;
+        });
+
+        el.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
+      });
+    }
+  }
+
+  // ==========================================================================
+  // 7. DISCREPANCY AUDITOR ENGINE
+  // ==========================================================================
+  class DiscrepancyAuditor {
+    static analyze(records) {
+      const live = app.dataManager.calculateMetrics(records);
+      const hist = PORTFOLIO_SNAPSHOT;
+
+      const deltaDC = live.totalDC - hist.totalDcCapacity;
+      const deltaDCPct = (deltaDC / hist.totalDcCapacity) * 100;
+
+      const deltaAC = live.totalAC - hist.totalInverterCapacity;
+      const deltaACPct = (deltaAC / hist.totalInverterCapacity) * 100;
+
+      const deltaRatio = live.overallRatio - hist.overallRatioCalculated;
+      const deltaRatioPct = (deltaRatio / hist.overallRatioCalculated) * 100;
+
+      const deltaStorage = live.totalBatteryCap - hist.totalStorageCapacity;
+      const deltaStoragePct = (deltaStorage / hist.totalStorageCapacity) * 100;
+
+      // Group records commissioned after Portfolio date 2026-07-21
+      const snapshotDate = new Date("2026-07-21");
+      const postSnapshotRecords = records.filter(r => {
+        const d = new Date(r[FIELDS.COMMISSIONING_DATE]);
+        return !isNaN(d) && d > snapshotDate;
+      });
+
+      // Group battery records
+      const batteryRecords = records.filter(r => {
+        const b = parseNumeric(r[FIELDS.BATTERY_CAPACITY]);
+        return b !== null && b > 0;
+      });
+
+      return {
+        hist,
+        live,
+        deltaDC,
+        deltaDCPct,
+        deltaAC,
+        deltaACPct,
+        deltaRatio,
+        deltaRatioPct,
+        deltaStorage,
+        deltaStoragePct,
+        postSnapshotRecords,
+        batteryRecords
+      };
+    }
+  }
+
+  // ==========================================================================
+  // 8. EXCEL SERVICE (High-Fidelity SheetJS Import & Export)
+  // ==========================================================================
+  class ExcelService {
+    /**
+     * Export complete 5-worksheet Excel workbook matching the original structure
+     */
+    static exportFullWorkbook(records) {
+      if (typeof XLSX === "undefined") {
+        AppUI.showToast("SheetJS library not loaded. Check internet connection.", "danger");
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      // Headers exact 12 columns
+      const headers = [
+        FIELDS.PLANT_ID,
+        FIELDS.CUSTOMER,
+        FIELDS.ADDRESS,
+        FIELDS.COMMISSIONING_DATE,
+        FIELDS.DC_CAPACITY,
+        FIELDS.INVERTER_CAPACITY,
+        FIELDS.DC_AC_RATIO,
+        FIELDS.BATTERY_CAPACITY,
+        FIELDS.BATTERY_POWER,
+        FIELDS.GRID_CONNECTION,
+        FIELDS.SYSTEM_STATUS,
+        FIELDS.GRID_OPERATOR
+      ];
+
+      // 1. Sineng - EnjoySolar Worksheet
+      const sinengMain = records.filter(r => r._platform === PLATFORMS.SINENG && r._category !== CATEGORIES.EPC_PARTNER);
+      const sinengPartner = records.filter(r => r._platform === PLATFORMS.SINENG && r._category === CATEGORIES.EPC_PARTNER);
+      
+      const wsSinengData = [headers];
+      sinengMain.forEach(r => {
+        wsSinengData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      // Blank separator rows
+      wsSinengData.push([]);
+      wsSinengData.push(["EPC_Partner_Registry_Hybrid_Sineng"]);
+      wsSinengData.push(headers);
+      sinengPartner.forEach(r => {
+        wsSinengData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      const wsSineng = XLSX.utils.aoa_to_sheet(wsSinengData);
+      XLSX.utils.book_append_sheet(wb, wsSineng, PLATFORMS.SINENG);
+
+      // 2. Huawei - FusionSolar Worksheet
+      const huaweiMain = records.filter(r => r._platform === PLATFORMS.HUAWEI && r._category !== CATEGORIES.EPC_PARTNER);
+      const huaweiPartner = records.filter(r => r._platform === PLATFORMS.HUAWEI && r._category === CATEGORIES.EPC_PARTNER);
+
+      const wsHuaweiData = [headers];
+      huaweiMain.forEach(r => {
+        wsHuaweiData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      wsHuaweiData.push([]);
+      wsHuaweiData.push(["EPC_Partner_Registry_Hybrid_Huawei"]);
+      wsHuaweiData.push(headers);
+      huaweiPartner.forEach(r => {
+        wsHuaweiData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      const wsHuawei = XLSX.utils.aoa_to_sheet(wsHuaweiData);
+      XLSX.utils.book_append_sheet(wb, wsHuawei, PLATFORMS.HUAWEI);
+
+      // 3. Sungrow - iSolarCloud Worksheet
+      const sungrowMain = records.filter(r => r._platform === PLATFORMS.SUNGROW);
+      const wsSungrowData = [headers];
+      sungrowMain.forEach(r => {
+        wsSungrowData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      const wsSungrow = XLSX.utils.aoa_to_sheet(wsSungrowData);
+      XLSX.utils.book_append_sheet(wb, wsSungrow, PLATFORMS.SUNGROW);
+
+      // 4. Goodwe - SEMS+ Worksheet
+      const goodweMain = records.filter(r => r._platform === PLATFORMS.GOODWE);
+      const wsGoodweData = [headers];
+      goodweMain.forEach(r => {
+        wsGoodweData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+      });
+      const wsGoodwe = XLSX.utils.aoa_to_sheet(wsGoodweData);
+      XLSX.utils.book_append_sheet(wb, wsGoodwe, PLATFORMS.GOODWE);
+
+      // 5. Portfolio Worksheet
+      const live = app.dataManager.calculateMetrics(records);
+      const wsPortfolioData = [
+        ["Title:", PORTFOLIO_SNAPSHOT.title],
+        ["Company / Division:", PORTFOLIO_SNAPSHOT.company],
+        ["Document Version:", PORTFOLIO_SNAPSHOT.version],
+        ["Last Updated:", PORTFOLIO_SNAPSHOT.lastUpdated],
+        [],
+        ["SYSTEM SUMMARY:"],
+        ["Total Installed DC Capacity (kWp):", PORTFOLIO_SNAPSHOT.totalDcCapacity],
+        ["Total Inverter Capacity (kW AC):", PORTFOLIO_SNAPSHOT.totalInverterCapacity],
+        ["Fleet Overall DC/AC Ratio:", PORTFOLIO_SNAPSHOT.overallRatioCalculated],
+        ["Total Energy Storage Capacity (kWh):", PORTFOLIO_SNAPSHOT.totalStorageCapacity],
+        [],
+        ["LIVE APPLICATION AUDIT RECONCILIATION:"],
+        ["Live Calculated DC Capacity (kWp):", live.totalDC],
+        ["Live Calculated Inverter Capacity (kW AC):", live.totalAC],
+        ["Live Fleet DC/AC Ratio:", live.overallRatio],
+        ["Live Total Energy Storage (kWh):", live.totalBatteryCap],
+        ["Live Total Installations Count:", live.totalInstallations]
+      ];
+      const wsPortfolio = XLSX.utils.aoa_to_sheet(wsPortfolioData);
+      XLSX.utils.book_append_sheet(wb, wsPortfolio, "Portfolio");
+
+      // Save file
+      const filename = "Solar PV & Battery Register.xlsx";
+      XLSX.writeFile(wb, filename);
+      AppUI.showToast(`Successfully exported ${filename}`, "success");
+    }
+
+    /**
+     * Export records to CSV
+     */
+    static exportCSV(records, filename = "Solar_Installation_Register.csv") {
+      const headers = [
+        "Platform",
+        "Category",
+        FIELDS.PLANT_ID,
+        FIELDS.CUSTOMER,
+        FIELDS.ADDRESS,
+        FIELDS.COMMISSIONING_DATE,
+        FIELDS.DC_CAPACITY,
+        FIELDS.INVERTER_CAPACITY,
+        FIELDS.DC_AC_RATIO,
+        FIELDS.BATTERY_CAPACITY,
+        FIELDS.BATTERY_POWER,
+        FIELDS.GRID_CONNECTION,
+        FIELDS.SYSTEM_STATUS,
+        FIELDS.GRID_OPERATOR
+      ];
+
+      const rows = [headers.map(h => `"${h.replace(/"/g, '""')}"`).join(",")];
+
+      records.forEach(r => {
+        const row = [
+          r._platform || "",
+          r._category || "",
+          r[FIELDS.PLANT_ID] || "",
+          r[FIELDS.CUSTOMER] || "",
+          r[FIELDS.ADDRESS] || "",
+          r[FIELDS.COMMISSIONING_DATE] || "",
+          r[FIELDS.DC_CAPACITY] !== undefined ? r[FIELDS.DC_CAPACITY] : "",
+          r[FIELDS.INVERTER_CAPACITY] !== undefined ? r[FIELDS.INVERTER_CAPACITY] : "",
+          r[FIELDS.DC_AC_RATIO] !== undefined ? r[FIELDS.DC_AC_RATIO] : "",
+          r[FIELDS.BATTERY_CAPACITY] !== undefined ? r[FIELDS.BATTERY_CAPACITY] : "",
+          r[FIELDS.BATTERY_POWER] !== undefined ? r[FIELDS.BATTERY_POWER] : "",
+          r[FIELDS.GRID_CONNECTION] || "",
+          r[FIELDS.SYSTEM_STATUS] || "",
+          r[FIELDS.GRID_OPERATOR] || ""
+        ];
+        rows.push(row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","));
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8," + encodeURIComponent(rows.join("\n"));
+      const link = document.createElement("a");
+      link.setAttribute("href", csvContent);
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      AppUI.showToast(`Exported ${filename}`, "success");
+    }
+
+    /**
+     * Parse uploaded Excel Workbook
+     */
+    static parseExcelFile(file, callback) {
+      if (typeof XLSX === "undefined") {
+        callback({ error: "SheetJS library is not available. Please ensure network connectivity." });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+
+          const results = {
+            worksheets: workbook.SheetNames,
+            importedRecords: [],
+            warnings: [],
+            errors: []
+          };
+
+          workbook.SheetNames.forEach(sheetName => {
+            if (sheetName.toLowerCase().includes("portfolio")) {
+              return; // Handled separately as summary
+            }
+
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+            if (!rows || rows.length < 2) return;
+
+            let currentTable = "Solar_Installation_Registry";
+            let currentCategory = CATEGORIES.STANDARD;
+            let headerIndices = null;
+
+            // Map sheetName to Platform
+            let platform = sheetName;
+            if (sheetName.toLowerCase().includes("sineng")) platform = PLATFORMS.SINENG;
+            else if (sheetName.toLowerCase().includes("huawei")) platform = PLATFORMS.HUAWEI;
+            else if (sheetName.toLowerCase().includes("sungrow")) platform = PLATFORMS.SUNGROW;
+            else if (sheetName.toLowerCase().includes("goodwe")) platform = PLATFORMS.GOODWE;
+
+            for (let r = 0; r < rows.length; r++) {
+              const row = rows[r];
+              if (!row || row.length === 0 || row.every(cell => String(cell).trim() === "")) {
+                continue;
+              }
+
+              // Check if row is a section title for EPC Partner
+              const firstCell = String(row[0]).trim();
+              if (firstCell.toLowerCase().includes("epc_partner") || firstCell.toLowerCase().includes("partner")) {
+                currentTable = firstCell;
+                currentCategory = CATEGORIES.EPC_PARTNER;
+                headerIndices = null;
+                continue;
+              }
+
+              // Check if row is a header row
+              if (row.some(c => String(c).toLowerCase().includes("plant id"))) {
+                headerIndices = {};
+                row.forEach((colName, idx) => {
+                  const cleaned = String(colName).trim();
+                  if (cleaned) headerIndices[cleaned] = idx;
+                });
+                continue;
+              }
+
+              // Parse data row if headerIndices established
+              if (headerIndices && headerIndices[FIELDS.PLANT_ID] !== undefined) {
+                const getVal = (col) => {
+                  const idx = headerIndices[col];
+                  return idx !== undefined && row[idx] !== undefined ? row[idx] : "";
+                };
+
+                const plantId = String(getVal(FIELDS.PLANT_ID)).trim();
+                const customer = String(getVal(FIELDS.CUSTOMER)).trim();
+
+                if (!plantId && !customer) continue;
+
+                // Normalize date if date object
+                let commDate = getVal(FIELDS.COMMISSIONING_DATE);
+                if (commDate instanceof Date) {
+                  commDate = commDate.toISOString().split("T")[0];
+                }
+
+                const newRec = {
+                  [FIELDS.PLANT_ID]: plantId || "N/A",
+                  [FIELDS.CUSTOMER]: customer,
+                  [FIELDS.ADDRESS]: String(getVal(FIELDS.ADDRESS)).trim() || "-",
+                  [FIELDS.COMMISSIONING_DATE]: String(commDate).trim() || "-",
+                  [FIELDS.DC_CAPACITY]: getVal(FIELDS.DC_CAPACITY),
+                  [FIELDS.INVERTER_CAPACITY]: getVal(FIELDS.INVERTER_CAPACITY),
+                  [FIELDS.DC_AC_RATIO]: getVal(FIELDS.DC_AC_RATIO) || "-",
+                  [FIELDS.BATTERY_CAPACITY]: getVal(FIELDS.BATTERY_CAPACITY) || "-",
+                  [FIELDS.BATTERY_POWER]: getVal(FIELDS.BATTERY_POWER) || "-",
+                  [FIELDS.GRID_CONNECTION]: String(getVal(FIELDS.GRID_CONNECTION)).trim() || "1P - OnGrid",
+                  [FIELDS.SYSTEM_STATUS]: String(getVal(FIELDS.SYSTEM_STATUS)).trim() || "Operational",
+                  [FIELDS.GRID_OPERATOR]: String(getVal(FIELDS.GRID_OPERATOR)).trim(),
+                  _platform: platform,
+                  _sourceWorksheet: sheetName,
+                  _sourceTable: currentTable,
+                  _category: currentCategory
+                };
+
+                results.importedRecords.push(newRec);
+              }
+            }
+          });
+
+          callback(null, results);
+        } catch (err) {
+          callback({ error: `Failed to read file: ${err.message}` });
+        }
+      };
+
+      reader.onerror = () => callback({ error: "File read error occurred." });
+      reader.readAsArrayBuffer(file);
+    }
+  }
+
+  // ==========================================================================
+  // 9. FILTER & SEARCH ENGINE
+  // ==========================================================================
+  class FilterEngine {
+    constructor() {
+      this.state = {
+        searchTerm: "",
+        platform: "ALL",
+        status: "ALL",
+        operator: "ALL",
+        gridConnection: "ALL",
+        phase: "ALL",
+        battery: "ALL",
+        category: "ALL",
+        dateFrom: "",
+        dateTo: "",
+        minDC: null,
+        maxDC: null
+      };
+
+      this.sortField = "commissioningDate";
+      this.sortOrder = "desc"; // 'asc' or 'desc'
+      this.currentPage = 1;
+      this.pageSize = 25;
+    }
+
+    setFilter(key, value) {
+      this.state[key] = value;
+      this.currentPage = 1; // Reset to first page
+    }
+
+    clearFilters() {
+      this.state = {
+        searchTerm: "",
+        platform: "ALL",
+        status: "ALL",
+        operator: "ALL",
+        gridConnection: "ALL",
+        phase: "ALL",
+        battery: "ALL",
+        category: "ALL",
+        dateFrom: "",
+        dateTo: "",
+        minDC: null,
+        maxDC: null
+      };
+      this.currentPage = 1;
+    }
+
+    getActiveFilterCount() {
+      let count = 0;
+      if (this.state.gridConnection !== "ALL") count++;
+      if (this.state.phase !== "ALL") count++;
+      if (this.state.battery !== "ALL") count++;
+      if (this.state.category !== "ALL") count++;
+      if (this.state.dateFrom) count++;
+      if (this.state.dateTo) count++;
+      if (this.state.minDC !== null && this.state.minDC !== "") count++;
+      if (this.state.maxDC !== null && this.state.maxDC !== "") count++;
+      return count;
+    }
+
+    apply(records) {
+      let filtered = records.filter(record => {
+        // Platform
+        if (this.state.platform !== "ALL" && record._platform !== this.state.platform) {
+          return false;
+        }
+
+        // Status
+        if (this.state.status !== "ALL") {
+          const status = (record[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase();
+          if (status !== this.state.status.toLowerCase()) return false;
+        }
+
+        // Operator
+        if (this.state.operator !== "ALL") {
+          const op = (record[FIELDS.GRID_OPERATOR] || "").trim();
+          if (this.state.operator === "BLANK") {
+            if (op !== "") return false;
+          } else if (op.toUpperCase() !== this.state.operator.toUpperCase()) {
+            return false;
+          }
+        }
+
+        // Grid Connection
+        if (this.state.gridConnection !== "ALL") {
+          const grid = (record[FIELDS.GRID_CONNECTION] || "").trim();
+          if (grid !== this.state.gridConnection) return false;
+        }
+
+        // Phase (1P or 3P)
+        if (this.state.phase !== "ALL") {
+          const grid = (record[FIELDS.GRID_CONNECTION] || "").toUpperCase();
+          if (!grid.includes(this.state.phase.toUpperCase())) return false;
+        }
+
+        // Battery
+        if (this.state.battery !== "ALL") {
+          const bCap = parseNumeric(record[FIELDS.BATTERY_CAPACITY]);
+          if (this.state.battery === "YES" && (bCap === null || bCap <= 0)) return false;
+          if (this.state.battery === "NO" && (bCap !== null && bCap > 0)) return false;
+        }
+
+        // Category
+        if (this.state.category !== "ALL") {
+          if (record._category !== this.state.category) return false;
+        }
+
+        // Date Range
+        if (this.state.dateFrom) {
+          const recDate = record[FIELDS.COMMISSIONING_DATE];
+          if (recDate < this.state.dateFrom) return false;
+        }
+        if (this.state.dateTo) {
+          const recDate = record[FIELDS.COMMISSIONING_DATE];
+          if (recDate > this.state.dateTo) return false;
+        }
+
+        // DC Capacity Range
+        const dc = parseNumeric(record[FIELDS.DC_CAPACITY]);
+        if (this.state.minDC !== null && this.state.minDC !== "") {
+          const min = parseFloat(this.state.minDC);
+          if (dc === null || dc < min) return false;
+        }
+        if (this.state.maxDC !== null && this.state.maxDC !== "") {
+          const max = parseFloat(this.state.maxDC);
+          if (dc === null || dc > max) return false;
+        }
+
+        // Full-Text Search across all 12 fields and platform
+        if (this.state.searchTerm) {
+          const term = this.state.searchTerm.toLowerCase().trim();
+          const match = Object.values(FIELDS).some(f => {
+            const val = record[f];
+            return val !== null && val !== undefined && String(val).toLowerCase().includes(term);
+          }) || (record._platform && record._platform.toLowerCase().includes(term))
+             || (record._category && record._category.toLowerCase().includes(term));
+          if (!match) return false;
+        }
+
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        let valA = this.getSortValue(a, this.sortField);
+        let valB = this.getSortValue(b, this.sortField);
+
+        if (valA === valB) return 0;
+        if (valA === null || valA === undefined || valA === "-") return 1;
+        if (valB === null || valB === undefined || valB === "-") return -1;
+
+        if (typeof valA === "number" && typeof valB === "number") {
+          return this.sortOrder === "asc" ? valA - valB : valB - valA;
+        }
+
+        const cmp = String(valA).localeCompare(String(valB));
+        return this.sortOrder === "asc" ? cmp : -cmp;
+      });
+
+      return filtered;
+    }
+
+    getSortValue(record, fieldKey) {
+      switch (fieldKey) {
+        case "plantId": return record[FIELDS.PLANT_ID];
+        case "customer": return record[FIELDS.CUSTOMER];
+        case "address": return record[FIELDS.ADDRESS];
+        case "commissioningDate": return record[FIELDS.COMMISSIONING_DATE];
+        case "dcCapacity": return parseNumeric(record[FIELDS.DC_CAPACITY]);
+        case "inverterCapacity": return parseNumeric(record[FIELDS.INVERTER_CAPACITY]);
+        case "dcAcRatio": {
+          const dc = parseNumeric(record[FIELDS.DC_CAPACITY]);
+          const ac = parseNumeric(record[FIELDS.INVERTER_CAPACITY]);
+          return (dc !== null && ac !== null && ac > 0) ? dc / ac : null;
+        }
+        case "batteryCapacity": return parseNumeric(record[FIELDS.BATTERY_CAPACITY]);
+        case "batteryPower": return parseNumeric(record[FIELDS.BATTERY_POWER]);
+        case "gridConnection": return record[FIELDS.GRID_CONNECTION];
+        case "systemStatus": return record[FIELDS.SYSTEM_STATUS];
+        case "gridOperator": return record[FIELDS.GRID_OPERATOR];
+        default: return record[FIELDS.COMMISSIONING_DATE];
+      }
+    }
+  }
+
+  // ==========================================================================
+  // 10. UI CONTROLLER & VIEW ROUTER
+  // ==========================================================================
+  class AppUI {
+    static init() {
+      // Setup elements, listeners, and start router
+      AppUI.initFavicon();
+      AppUI.pendingFormFiles = [];
+      AppUI.pendingNetMeterFile = null;
+      AppUI.pendingRemoveNetMeter = false;
+      AppUI.lightboxState = { images: [], index: 0, record: null, activeUrl: null };
+      AppUI.bindAuthGate();
+      AppUI.bindNavigation();
+      AppUI.bindSearchAndFilters();
+      AppUI.bindModals();
+      AppUI.bindLightbox();
+      AppUI.bindImportExport();
+      AppUI.bindTableSorting();
+      AppUI.renderAll();
+
+      app.imageManager.init().then(() => {
+        AppUI.renderTable();
+        AppUI.renderSettings();
+        AppUI.updatePhotoExportMeta();
+      });
+    }
+
+    static bindAuthGate() {
+      const AUTH_KEY = "EPE_SOLAR_AUTH_SESSION";
+      const gate = document.getElementById("loginGate");
+      const appLayout = document.getElementById("appLayout");
+      const form = document.getElementById("loginForm");
+      const userInput = document.getElementById("loginUsername");
+      const passInput = document.getElementById("loginPassword");
+      const errBox = document.getElementById("loginError");
+      const card = document.getElementById("loginCard");
+      const eyeBtn = document.getElementById("btnToggleLoginPassword");
+      const logoutBtn = document.getElementById("btnLogout");
+
+      const showApp = () => {
+        if (gate) gate.style.display = "none";
+        if (appLayout) appLayout.style.display = "flex";
+        AppUI.renderAll();
+      };
+
+      const showLogin = () => {
+        if (appLayout) appLayout.style.display = "none";
+        if (gate) gate.style.display = "flex";
+        if (errBox) errBox.style.display = "none";
+        if (form) form.reset();
+        if (userInput) setTimeout(() => userInput.focus(), 50);
+      };
+
+      if (sessionStorage.getItem(AUTH_KEY) === "1") {
+        showApp();
+      } else {
+        showLogin();
+      }
+
+      if (eyeBtn && passInput) {
+        eyeBtn.onclick = () => {
+          passInput.type = passInput.type === "password" ? "text" : "password";
+        };
+      }
+
+      if (form) {
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const username = (userInput ? userInput.value : "").trim();
+          const password = passInput ? passInput.value : "";
+
+          if (username === "EPE" && password === "EPE@123") {
+            sessionStorage.setItem(AUTH_KEY, "1");
+            if (errBox) errBox.style.display = "none";
+            showApp();
+            AppUI.showToast("Signed in successfully.", "success");
+          } else {
+            if (errBox) {
+              errBox.textContent = "Invalid username or password. Please check and try again.";
+              errBox.style.display = "block";
+            }
+            if (card) {
+              card.classList.remove("shake");
+              void card.offsetWidth;
+              card.classList.add("shake");
+            }
+            if (passInput) {
+              passInput.value = "";
+              passInput.focus();
+            }
+          }
+        };
+      }
+
+      if (logoutBtn) {
+        logoutBtn.onclick = () => {
+          sessionStorage.removeItem(AUTH_KEY);
+          showLogin();
+        };
+      }
+    }
+
+    static initFavicon() {
+      try {
+        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 271 271"><rect width="271" height="271" rx="48" fill="#FDF6EE"/><path d="M146,8c10.28,3.31,18.73,9.11,25,18c3.01,6.27,3.15,12.7,3.14,19.54c0,.42,0,.42,.01,2.54c.01,1.8,.02,3.61,.02,5.42c.01,2.87,.02,5.74,.04,8.6c.05,8.15,.1,16.31,.12,24.46c.01,4.99,.04,9.98,.08,14.97c.01,1.9,.01,3.8,.01,5.7c0,2.65,.02,5.31,.05,7.97c-.01,.78-.01,1.55-.02,2.35c.09,5.55,1.36,9.86,4.55,14.45c2.58,2.31,2.58,2.31,5.25,4c.89,.58,1.78,1.16,2.7,1.75c.68,.41,1.35,.82,2.05,1.25c-.08-13.33-.18-26.65-.29-39.98c-.05-6.19-.09-12.37-.13-18.56c-.04-5.97-.09-11.94-.14-17.92c-.02-2.27-.03-4.55-.04-6.83c-.02-3.19-.05-6.38-.08-9.57c0-.95-.01-1.89-.01-2.86c-.06-4.82-.43-8.75-2.31-13.28c5.69,3.25,5.69,3.25,7.55,4.32c3.83,2.19,7.66,4.36,11.49,6.53c8.35,4.73,16.67,9.48,24.84,14.53c.62,.38,1.24,.76,1.88,1.15c10.55,6.6,18.88,15.44,21.81,27.88c.41,2.47,.55,4.72,.55,7.22c0,.44,0,.44,0,2.72c0,.49,0,.49-.01,2.95c0,1.03,0,2.07,0,3.13c0,3.42,0,6.83-.01,10.25c0,2.37-.01,4.73-.01,7.1c0,6.24-.01,12.47-.02,18.7c-.01,6.36-.02,12.72-.02,19.08c-.01,12.48-.03,24.96-.05,37.44c-10-3.21-19-8.64-24.11-18.04c-3.73-8.73-3.42-17.42-3.35-26.73c.03-2.98,.02-5.96,.01-8.95c-.02-7.39,0-14.79,.02-22.19c.03-6.27,.03-12.54,0-18.81c0-2.93,.02-5.85,.05-8.78c-.01-1.81-.02-3.61-.02-5.41c.01-.81,.03-1.61,.04-2.44c-.07-5.94-1.62-10.21-5.64-14.65c-2.54-1.94-5.16-3.54-8-5c-.05,13.03-.08,26.06-.1,39.09c-.01,6.05-.03,12.1-.05,18.15c-.02,5.85-.03,11.69-.04,17.53c0,2.23-.01,4.45-.02,6.68c-.02,3.12-.02,6.25-.02,9.37c0,.46,0,.46-.02,2.78c.02,5.47,.71,10.14,2.25,15.4c-55.96-26.21-55.96-26.21-66-47c-2.51-7.37-3.43-14.14-3.34-21.89c0-1.02,0-2.05,0-3.11c0-3.35,.02-6.69,.05-10.04c0-2.34,.01-4.68,.01-7.02c.01-6.12,.04-12.25,.07-18.37c.03-6.26,.05-12.52,.06-18.78c.04-12.27,.09-24.53,.15-36.79Z" fill="#03336D"/><path d="M125,8c.94,25.14,.94,25.14-8,35c-2.79,2.07-2.79,2.07-6.06,4.13c-.61,.38-1.22,.76-1.85,1.16c-5.64,3.5-11.38,6.82-17.14,10.13c-8.41,4.82-16.75,9.76-25.07,14.73C61.84,76.14,56.81,79.13,51.71,82c-.39,.22-.39,.22-2.35,1.34c-1.38,.78-2.77,1.55-4.16,2.3C39.71,88.76,35.03,92.9,33,99c-.22,1.89-.41,3.79-.56,5.69c-.09,.99-.17,1.99-.26,3.01c-.06,.76-.12,1.52-.18,2.3c12.3-6.84,24.47-13.9,36.62-21.02c2.93-1.72,5.87-3.44,8.81-5.15c6.73-3.94,13.46-7.88,20.18-11.84c2.19-1.28,4.37-2.56,6.56-3.85c2.8-1.64,5.6-3.3,8.39-4.95c.81-.48,1.62-.95,2.45-1.44c.74-.44,1.48-.88,2.24-1.33c.64-.38,1.27-.75,1.92-1.13c2.2-1.55,3.95-3.38,5.83-5.29c.07,7.22,.12,14.45,.16,21.67c.01,3.36,.03,6.72,.07,10.07c.03,3.87,.05,7.75,.06,11.62c.02,1.18,.03,2.37,.05,3.59c0,12.9-2.51,26.32-11.77,35.91c-4.91,4.77-10.48,7.92-16.44,11.2c-1.74,.98-3.48,1.96-5.21,2.94c-1.79,1.01-3.59,2.01-5.38,3.01c-5.55,3.11-11.04,6.3-16.54,9.49c-2.15,1.24-4.3,2.48-6.45,3.72c-.53,.31-.53,.31-3.24,1.87c-2.85,1.64-5.69,3.28-8.54,4.93c-1.75,1.01-3.5,2.02-5.25,3.02c-2.18,1.26-4.36,2.52-6.54,3.77c-1,.58-2,1.16-3.03,1.75c-.98,.56-1.95,1.12-2.95,1.7c-2.12,1.23-4.24,2.48-6.35,3.73c-1.09,.64-2.17,1.29-3.28,1.95c-.98,.58-1.97,1.17-2.98,1.77C19,193,19,193,17,193c-.91-22.92-.91-22.92,5.61-31c5.22-5.31,10.77-8.96,17.27-12.56c1.04-.6,2.08-1.19,3.15-1.8c2.2-1.25,4.41-2.5,6.62-3.75c5.47-3.09,10.91-6.24,16.35-9.39c2.16-1.25,4.32-2.5,6.48-3.74c.54-.31,.54-.31,3.24-1.87c3.36-1.93,6.72-3.85,10.08-5.77c2.17-1.25,4.34-2.5,6.51-3.74c1-.57,2.01-1.14,3.04-1.73c11.15-6.43,11.15-6.43,13.9-12.34c.65-2.88,1.02-5.58,1.3-8.52c.08-.9,.17-1.79,.26-2.72c.06-.68,.12-1.37,.19-2.07c-11.96,6.41-23.8,12.97-35.45,19.92c-7.29,4.35-14.63,8.6-21.99,12.83c-15.18,8.74-15.18,8.74-21.31,12.38c-1.09,.64-2.18,1.28-3.3,1.94c-4.4,2.88-8.26,6.18-11.95,9.93c-.07-7.47-.12-14.94-.16-22.4c-.01-3.47-.03-6.94-.07-10.41c-.04-4.01-.05-8.01-.06-12.01c-.02-1.23-.03-2.45-.05-3.71c0-13.7,2.26-26.2,12.13-36.31c6.09-5.73,12.86-9.71,20.15-13.72c1.24-.7,2.47-1.39,3.71-2.08c2.54-1.43,5.08-2.85,7.62-4.27c5.69-3.18,11.34-6.45,16.98-9.71c1.06-.61,2.11-1.22,3.2-1.85C88.98,27.6,97.5,22.64,106,17.65c4.34-2.54,8.69-5.06,13.06-7.55c.71-.4,1.43-.81,2.16-1.23C123,8,123,8,125,8Z" fill="#549B36"/><path d="M169,165c.9,.52,1.79,1.04,2.71,1.58c3.9,2.27,7.8,4.54,11.69,6.82c7.9,4.62,15.84,9.19,23.79,13.73c.58,.33,1.17,.66,1.77,1.01c2.9,1.65,5.79,3.3,8.68,4.95c5.21,2.96,10.41,5.94,15.61,8.91c1.71,.98,3.43,1.96,5.14,2.94c1.2,.69,2.41,1.37,3.61,2.06c0,.66,0,1.32,0,2c-2.2,1.3-4.41,2.59-6.62,3.88c-.62,.36-1.24,.72-1.88,1.1c-7.64,4.43-14.64,6.42-23.5,5.02c-5.66-2.07-10.77-5.02-16-8c-1-.56-2-1.13-3.03-1.71c-10.74-6.04-21.41-12.22-32.06-18.41C125.56,171.49,125.56,171.49,118,173c-3.46,1.46-6.74,3.13-10,5c13.13,7.77,26.33,15.4,39.55,23.01c4.61,2.66,9.22,5.32,13.83,7.98c2.23,1.29,4.46,2.57,6.68,3.85c4.43,2.55,8.86,5.09,13.23,7.74c7.3,4.39,14.43,7.33,22.71,9.42c-3.28,2.74-6.54,5.01-10.29,7.07c-1.01,.56-2.03,1.12-3.07,1.7c-1.08,.59-2.16,1.18-3.26,1.79c-8.75,4.84-17.45,9.73-26.01,14.89c-6.85,4.04-14.34,7.87-22.37,8.55c-.63,.06-1.26,.13-1.91,.19c-14.19,.8-26.35-7.3-38.09-14.19c-1.86-1.08-3.72-2.16-5.57-3.24c-4.03-2.34-8.05-4.69-12.07-7.05C63.64,229.35,45.83,219.16,28,209c0-.66,0-1.32,0-2c20.97-12.65,20.97-12.65,33-10c7.54,2.46,14.17,6.24,20.94,10.31c8.92,5.3,17.91,10.43,27,15.44c8.45,4.66,16.86,9.39,25.13,14.37c7.26,4.35,14.41,5.21,22.72,3.21c2.11-.71,4.16-1.46,6.21-2.33c0-.66,0-1.32,0-2c-.72-.27-1.44-.55-2.18-.83c-2.77-1.15-5.31-2.47-7.93-3.94c-.99-.55-1.98-1.1-3-1.67c-1.05-.6-2.11-1.19-3.2-1.81c-1.11-.62-2.22-1.25-3.36-1.89c-7.45-4.19-14.84-8.47-22.2-12.8c-8.78-5.15-17.61-10.18-26.5-15.12c-1.12-.62-2.23-1.24-3.37-1.88c-5.68-3.14-11.38-6.18-17.22-9.01C72,186,72,186,69,184c6.24-3.7,12.49-7.39,18.73-11.07c2.19-1.29,4.37-2.58,6.55-3.87c3.22-1.9,6.44-3.79,9.66-5.68c1-.6,2-1.19,3.02-1.8c23.72-13.9,39.43-9.75,62.04,3.42Z" fill="#02326D"/></svg>`;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 64;
+          canvas.height = 64;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 64, 64);
+          const pngUrl = canvas.toDataURL("image/png");
+          let link = document.getElementById("appFavicon") || document.querySelector("link[rel*='icon']");
+          if (!link) {
+            link = document.createElement("link");
+            document.head.appendChild(link);
+          }
+          link.type = "image/png";
+          link.rel = "icon";
+          link.href = pngUrl;
+        };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+      } catch (err) {
+        console.warn("Could not initialize PNG favicon", err);
+      }
+    }
+
+    static renderAll() {
+      AppUI.renderSidebarCounters();
+      AppUI.renderDashboard();
+      AppUI.renderTable();
+      AppUI.renderPortfolioAudit();
+      AppUI.renderAnalytics();
+      AppUI.renderSettings();
+    }
+
+    static showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <div style="flex: 1;">${escapeHTML(message)}</div>
+        <button style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit;">&times;</button>
+      `;
+
+      toast.querySelector("button").onclick = () => toast.remove();
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4500);
+    }
+
+    // ------------------------------------------------------------------------
+    // Navigation & View Routing
+    // ------------------------------------------------------------------------
+    static bindNavigation() {
+      window.addEventListener("hashchange", () => AppUI.handleRoute());
+      AppUI.handleRoute();
+
+      // Mobile sidebar toggles
+      const btnOpen = document.getElementById("btnSidebarOpen");
+      const btnClose = document.getElementById("btnSidebarClose");
+      const sidebar = document.getElementById("sidebar");
+
+      if (btnOpen && sidebar) {
+        btnOpen.onclick = () => sidebar.classList.add("open");
+      }
+      if (btnClose && sidebar) {
+        btnClose.onclick = () => sidebar.classList.remove("open");
+      }
+
+      // Quick Discrepancy Pill in Header
+      const btnDiscrepancy = document.getElementById("btnDiscrepancyHeader");
+      if (btnDiscrepancy) {
+        btnDiscrepancy.onclick = () => {
+          window.location.hash = "#portfolio";
+        };
+      }
+
+      // Banner Audit Button
+      const btnBannerAudit = document.getElementById("btnBannerAudit");
+      if (btnBannerAudit) {
+        btnBannerAudit.onclick = () => {
+          window.location.hash = "#portfolio";
+        };
+      }
+
+      // Fleet bar items navigation
+      document.querySelectorAll("[data-navigate]").forEach(el => {
+        el.addEventListener("click", () => {
+          const target = el.getAttribute("data-navigate");
+          window.location.hash = `#${target}`;
+        });
+      });
+    }
+
+    static handleRoute() {
+      const hash = window.location.hash.replace("#", "") || "dashboard";
+      const validViews = ["dashboard", "all", "sineng", "huawei", "sungrow", "goodwe", "epc-partners", "portfolio", "analytics", "import-export", "settings"];
+      const currentRoute = validViews.includes(hash) ? hash : "dashboard";
+
+      // Update Nav active classes
+      document.querySelectorAll(".sidebar-nav .nav-item").forEach(item => {
+        const view = item.getAttribute("data-view");
+        item.classList.toggle("active", view === currentRoute);
+      });
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar) sidebar.classList.remove("open");
+
+      // Hide all views, display targeted view
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+
+      const titleEl = document.getElementById("currentViewTitle");
+
+      if (["all", "sineng", "huawei", "sungrow", "goodwe", "epc-partners"].includes(currentRoute)) {
+        document.getElementById("view-installations").classList.add("active");
+        AppUI.setupTableRoute(currentRoute);
+      } else {
+        const targetSection = document.getElementById(`view-${currentRoute}`);
+        if (targetSection) targetSection.classList.add("active");
+        if (titleEl) {
+          titleEl.textContent = currentRoute.charAt(0).toUpperCase() + currentRoute.slice(1).replace("-", " ");
+        }
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    static setupTableRoute(route) {
+      const pageTitle = document.getElementById("tablePageTitle");
+      const pageSub = document.getElementById("tablePageSubtitle");
+      const filterPlatform = document.getElementById("filterPlatform");
+      const filterCat = document.getElementById("filterCategory");
+
+      if (route === "all") {
+        pageTitle.textContent = "All Solar Installations";
+        pageSub.textContent = "Complete enterprise register across all 4 OEM portals and partner tables (38 records)";
+        app.filterEngine.setFilter("platform", "ALL");
+        app.filterEngine.setFilter("category", "ALL");
+        if (filterPlatform) filterPlatform.value = "ALL";
+        if (filterCat) filterCat.value = "ALL";
+      } else if (route === "sineng") {
+        pageTitle.textContent = "Sineng - EnjoySolar Portal";
+        pageSub.textContent = "23 Registered installations (including EPC Partner table)";
+        app.filterEngine.setFilter("platform", PLATFORMS.SINENG);
+        app.filterEngine.setFilter("category", "ALL");
+        if (filterPlatform) filterPlatform.value = PLATFORMS.SINENG;
+      } else if (route === "huawei") {
+        pageTitle.textContent = "Huawei - FusionSolar Portal";
+        pageSub.textContent = "12 Registered installations (including EPC Partner table)";
+        app.filterEngine.setFilter("platform", PLATFORMS.HUAWEI);
+        app.filterEngine.setFilter("category", "ALL");
+        if (filterPlatform) filterPlatform.value = PLATFORMS.HUAWEI;
+      } else if (route === "sungrow") {
+        pageTitle.textContent = "Sungrow - iSolarCloud Portal";
+        pageSub.textContent = "2 Registered installations";
+        app.filterEngine.setFilter("platform", PLATFORMS.SUNGROW);
+        app.filterEngine.setFilter("category", "ALL");
+        if (filterPlatform) filterPlatform.value = PLATFORMS.SUNGROW;
+      } else if (route === "goodwe") {
+        pageTitle.textContent = "Goodwe - SEMS+ Portal";
+        pageSub.textContent = "1 Registered commercial installation";
+        app.filterEngine.setFilter("platform", PLATFORMS.GOODWE);
+        app.filterEngine.setFilter("category", "ALL");
+        if (filterPlatform) filterPlatform.value = PLATFORMS.GOODWE;
+      } else if (route === "epc-partners") {
+        pageTitle.textContent = "EPC Partner Registry";
+        pageSub.textContent = "Specialized hybrid partner installations (T J L D Lakmal & Mr. Dhanajaya)";
+        app.filterEngine.setFilter("platform", "ALL");
+        app.filterEngine.setFilter("category", CATEGORIES.EPC_PARTNER);
+        if (filterCat) filterCat.value = CATEGORIES.EPC_PARTNER;
+      }
+
+      document.getElementById("currentViewTitle").textContent = pageTitle.textContent;
+      AppUI.renderTable();
+    }
+
+    // ------------------------------------------------------------------------
+    // Sidebar Counters & Fleet Status
+    // ------------------------------------------------------------------------
+    static renderSidebarCounters() {
+      const all = app.dataManager.getAll();
+      const sinengCount = all.filter(r => r._platform === PLATFORMS.SINENG).length;
+      const huaweiCount = all.filter(r => r._platform === PLATFORMS.HUAWEI).length;
+      const sungrowCount = all.filter(r => r._platform === PLATFORMS.SUNGROW).length;
+      const goodweCount = all.filter(r => r._platform === PLATFORMS.GOODWE).length;
+      const epcCount = all.filter(r => r._category === CATEGORIES.EPC_PARTNER).length;
+
+      document.getElementById("badgeAllCount").textContent = all.length;
+      document.getElementById("badgeSinengCount").textContent = sinengCount;
+      document.getElementById("badgeHuaweiCount").textContent = huaweiCount;
+      document.getElementById("badgeSungrowCount").textContent = sungrowCount;
+      document.getElementById("badgeGoodweCount").textContent = goodweCount;
+      document.getElementById("badgeEpcCount").textContent = epcCount;
+
+      const metrics = app.dataManager.calculateMetrics(all);
+      document.getElementById("sidebarFleetRatio").textContent = `${metrics.overallRatio.toFixed(2)} DC/AC • ${all.length} Sites`;
+
+      // Update banner numbers
+      const bannerLiveDC = document.getElementById("bannerLiveDC");
+      const bannerLiveAC = document.getElementById("bannerLiveAC");
+      const bannerLiveStorage = document.getElementById("bannerLiveStorage");
+      if (bannerLiveDC) bannerLiveDC.textContent = `${metrics.totalDC.toFixed(2)} kWp DC`;
+      if (bannerLiveAC) bannerLiveAC.textContent = `${metrics.totalAC.toFixed(1)} kW AC`;
+      if (bannerLiveStorage) bannerLiveStorage.textContent = `${metrics.totalBatteryCap.toFixed(1)} kWh Storage`;
+
+      // Update platform bars summaries
+      const sinengMetrics = app.dataManager.calculateMetrics(all.filter(r => r._platform === PLATFORMS.SINENG));
+      const huaweiMetrics = app.dataManager.calculateMetrics(all.filter(r => r._platform === PLATFORMS.HUAWEI));
+      const sungrowMetrics = app.dataManager.calculateMetrics(all.filter(r => r._platform === PLATFORMS.SUNGROW));
+      const goodweMetrics = app.dataManager.calculateMetrics(all.filter(r => r._platform === PLATFORMS.GOODWE));
+
+      document.getElementById("summarySineng").textContent = `${sinengMetrics.totalInstallations} Sites • ${sinengMetrics.totalDC.toFixed(2)} kWp • ${sinengMetrics.totalAC.toFixed(0)} kW AC`;
+      document.getElementById("summaryHuawei").textContent = `${huaweiMetrics.totalInstallations} Sites • ${huaweiMetrics.totalDC.toFixed(2)} kWp • ${huaweiMetrics.totalAC.toFixed(0)} kW AC`;
+      document.getElementById("summarySungrow").textContent = `${sungrowMetrics.totalInstallations} Sites • ${sungrowMetrics.totalDC.toFixed(2)} kWp • ${sungrowMetrics.totalAC.toFixed(0)} kW AC`;
+      document.getElementById("summaryGoodwe").textContent = `${goodweMetrics.totalInstallations} Site • ${goodweMetrics.totalDC.toFixed(2)} kWp • ${goodweMetrics.totalAC.toFixed(0)} kW AC`;
+    }
+
+    // ------------------------------------------------------------------------
+    // Dashboard Rendering
+    // ------------------------------------------------------------------------
+    static renderDashboard() {
+      const records = app.dataManager.getAll();
+      const m = app.dataManager.calculateMetrics(records);
+
+      // KPI 1-10
+      document.getElementById("kpiTotalInstallations").textContent = m.totalInstallations;
+      document.getElementById("kpiOperationalPill").textContent = `${m.operationalCount} Active`;
+      document.getElementById("kpiOfflinePill").textContent = `${m.offlineCount} Offline`;
+
+      document.getElementById("kpiTotalDC").textContent = m.totalDC.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("kpiTotalAC").textContent = m.totalAC.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("kpiOverallRatio").textContent = m.overallRatio.toFixed(2);
+
+      document.getElementById("kpiTotalBatteryCap").textContent = m.totalBatteryCap.toFixed(2);
+      document.getElementById("kpiBatterySitesCount").textContent = `${m.batterySystemsCount} Systems Equipped`;
+
+      document.getElementById("kpiTotalBatteryPower").textContent = m.totalBatteryPower.toFixed(2);
+      document.getElementById("kpiOperationalCount").textContent = m.operationalCount;
+      const uptimePct = m.totalInstallations > 0 ? ((m.operationalCount / m.totalInstallations) * 100).toFixed(1) : 0;
+      document.getElementById("kpiOperationalPct").textContent = `${uptimePct}% Fleet Uptime`;
+
+      document.getElementById("kpiOfflineCount").textContent = m.offlineCount;
+      const offlineRec = records.find(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline");
+      document.getElementById("kpiOfflinePlantId").textContent = offlineRec ? `${offlineRec[FIELDS.PLANT_ID]} (${offlineRec[FIELDS.CUSTOMER]})` : "None";
+
+      document.getElementById("kpiHybridCount").textContent = m.hybridCount;
+      document.getElementById("kpiOnGridCount").textContent = m.onGridCount;
+      document.getElementById("kpiOffGridCount").textContent = `${m.offGridCount} OffGrid / Hybrid`;
+      document.getElementById("kpiThreePhaseCount").textContent = `${m.threePhaseCount} 3-Phase`;
+
+      // Render Dashboard Charts
+      AppUI.renderDashboardCharts(records);
+
+      // Render Recent Installations Preview
+      AppUI.renderRecentTable(records);
+    }
+
+    static renderDashboardCharts(records) {
+      // 1. Installations by Platform
+      const platformCounts = [
+        { label: "Sineng", value: records.filter(r => r._platform === PLATFORMS.SINENG).length, color: "#f97316" },
+        { label: "Huawei", value: records.filter(r => r._platform === PLATFORMS.HUAWEI).length, color: "#dc2626" },
+        { label: "Sungrow", value: records.filter(r => r._platform === PLATFORMS.SUNGROW).length, color: "#0284c7" },
+        { label: "Goodwe", value: records.filter(r => r._platform === PLATFORMS.GOODWE).length, color: "#16a34a" }
+      ];
+      ChartEngine.renderDonutChart("chartContainerPlatforms", platformCounts, { centerLabel: "Installations" });
+
+      // 2. DC Capacity by Platform (kWp)
+      const dcByPlatform = [
+        { label: "Sineng", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SINENG)).totalDC), color: "#f97316" },
+        { label: "Huawei", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.HUAWEI)).totalDC), color: "#dc2626" },
+        { label: "Sungrow", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SUNGROW)).totalDC), color: "#0284c7" },
+        { label: "Goodwe", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.GOODWE)).totalDC), color: "#16a34a" }
+      ];
+      ChartEngine.renderBarChart("chartContainerDCCapacity", dcByPlatform, { unit: "kWp" });
+
+      // 3. Inverter Capacity by Platform (kW AC)
+      const acByPlatform = [
+        { label: "Sineng", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SINENG)).totalAC), color: "#f97316" },
+        { label: "Huawei", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.HUAWEI)).totalAC), color: "#dc2626" },
+        { label: "Sungrow", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SUNGROW)).totalAC), color: "#0284c7" },
+        { label: "Goodwe", value: Math.round(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.GOODWE)).totalAC), color: "#16a34a" }
+      ];
+      ChartEngine.renderBarChart("chartContainerInverterCapacity", acByPlatform, { unit: "kW AC" });
+
+      // 4. Battery Capacity by Platform (kWh)
+      const batByPlatform = [
+        { label: "Sineng", value: parseFloat(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SINENG)).totalBatteryCap.toFixed(1)), color: "#10b981" },
+        { label: "Huawei", value: parseFloat(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.HUAWEI)).totalBatteryCap.toFixed(1)), color: "#dc2626" },
+        { label: "Sungrow", value: parseFloat(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.SUNGROW)).totalBatteryCap.toFixed(1)), color: "#0284c7" },
+        { label: "Goodwe", value: parseFloat(app.dataManager.calculateMetrics(records.filter(r => r._platform === PLATFORMS.GOODWE)).totalBatteryCap.toFixed(1)), color: "#16a34a" }
+      ];
+      ChartEngine.renderBarChart("chartContainerBatteryCapacity", batByPlatform, { unit: "kWh" });
+
+      // 5. System Status Distribution
+      const statusCounts = [
+        { label: "Operational", value: records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational").length, color: "#10b981" },
+        { label: "Offline", value: records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline").length, color: "#ef4444" }
+      ];
+      ChartEngine.renderDonutChart("chartContainerStatus", statusCounts, { centerLabel: "System Status" });
+
+      // 6. Grid Connection Distribution
+      const gridConnectionMap = {};
+      records.forEach(r => {
+        const gc = (r[FIELDS.GRID_CONNECTION] || "Other").trim();
+        gridConnectionMap[gc] = (gridConnectionMap[gc] || 0) + 1;
+      });
+      const gridData = Object.keys(gridConnectionMap).map((k, idx) => ({
+        label: k,
+        shortLabel: k.replace(" - OnGrid", "").replace(" - OffGrid / ", " / "),
+        value: gridConnectionMap[k],
+        color: idx % 2 === 0 ? "#0284c7" : "#8b5cf6"
+      }));
+      ChartEngine.renderBarChart("chartContainerGridConnection", gridData, { unit: "Sites" });
+
+      // 7. Grid Operator CEB vs LECO
+      const cebCount = records.filter(r => (r[FIELDS.GRID_OPERATOR] || "").toUpperCase() === "CEB").length;
+      const lecoCount = records.filter(r => (r[FIELDS.GRID_OPERATOR] || "").toUpperCase() === "LECO").length;
+      const blankCount = records.filter(r => !(r[FIELDS.GRID_OPERATOR] || "").trim()).length;
+      const opData = [
+        { label: "CEB", value: cebCount, color: "#dc2626" },
+        { label: "LECO", value: lecoCount, color: "#2563eb" },
+        { label: "Unspecified", value: blankCount, color: "#94a3b8" }
+      ];
+      ChartEngine.renderDonutChart("chartContainerGridOperator", opData, { centerLabel: "Utility" });
+
+      // 8. Installations by Year
+      const yearMap = { "2024": 0, "2025": 0, "2026": 0 };
+      records.forEach(r => {
+        const d = r[FIELDS.COMMISSIONING_DATE];
+        if (d && d.length >= 4) {
+          const yr = d.substring(0, 4);
+          if (yearMap[yr] !== undefined) yearMap[yr]++;
+        }
+      });
+      const yearData = Object.keys(yearMap).map(yr => ({
+        label: yr,
+        value: yearMap[yr],
+        color: yr === "2026" ? "#0284c7" : (yr === "2025" ? "#3b82f6" : "#60a5fa")
+      }));
+      ChartEngine.renderBarChart("chartContainerYearlyGrowth", yearData, { unit: "Sites" });
+
+      // 9. Monthly Trends (Timeline Area Chart)
+      const monthlyMap = {};
+      records.forEach(r => {
+        const d = r[FIELDS.COMMISSIONING_DATE];
+        if (d && d.length >= 7) {
+          const mKey = d.substring(0, 7); // YYYY-MM
+          if (!monthlyMap[mKey]) monthlyMap[mKey] = { installs: 0, dc: 0 };
+          monthlyMap[mKey].installs++;
+          const dc = parseNumeric(r[FIELDS.DC_CAPACITY]);
+          if (dc) monthlyMap[mKey].dc += dc;
+        }
+      });
+
+      const sortedMonths = Object.keys(monthlyMap).sort();
+      const timelineData = sortedMonths.map(mKey => ({
+        month: mKey,
+        installs: monthlyMap[mKey].installs,
+        dc: monthlyMap[mKey].dc
+      }));
+      ChartEngine.renderTimelineChart("chartContainerMonthlyTrends", timelineData);
+    }
+
+    static renderRecentTable(records) {
+      const container = document.getElementById("recentTableContainer");
+      if (!container) return;
+
+      // Sort by Commissioning Date descending
+      const sorted = [...records].sort((a, b) => {
+        return (b[FIELDS.COMMISSIONING_DATE] || "").localeCompare(a[FIELDS.COMMISSIONING_DATE] || "");
+      }).slice(0, 5);
+
+      let html = `
+        <table class="enterprise-table">
+          <thead>
+            <tr>
+              <th>Plant ID</th>
+              <th>Customer / Owner Name</th>
+              <th>Site Address</th>
+              <th>Commissioning Date</th>
+              <th class="text-right">DC Capacity</th>
+              <th class="text-right">Inverter AC</th>
+              <th>Platform</th>
+              <th>Status</th>
+              <th>Operator</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sorted.forEach(r => {
+        const plantId = r[FIELDS.PLANT_ID] === "N/A" ? `<span class="cell-plant-na">N/A</span>` : `<span class="cell-plant-id">${escapeHTML(r[FIELDS.PLANT_ID])}</span>`;
+        const statusClass = (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational" ? "status-operational" : "status-offline";
+        const op = r[FIELDS.GRID_OPERATOR] ? `<span class="operator-badge op-${r[FIELDS.GRID_OPERATOR].toLowerCase()}">${escapeHTML(r[FIELDS.GRID_OPERATOR])}</span>` : `<span class="operator-badge op-unspecified">-</span>`;
+
+        html += `
+          <tr onclick="app.ui.openDrawerByPlantId('${escapeHTML(r[FIELDS.PLANT_ID])}')">
+            <td>${plantId}</td>
+            <td class="cell-customer">${escapeHTML(r[FIELDS.CUSTOMER])}</td>
+            <td class="cell-address">${escapeHTML(r[FIELDS.ADDRESS])}</td>
+            <td class="cell-date">${escapeHTML(r[FIELDS.COMMISSIONING_DATE])}</td>
+            <td class="cell-numeric text-right">${formatNumeric(r[FIELDS.DC_CAPACITY])} kWp</td>
+            <td class="cell-numeric text-right">${formatNumeric(r[FIELDS.INVERTER_CAPACITY])} kW</td>
+            <td><span class="inline-platform-cell"><img src="assets/logos/${AppUI.getPlatformSlug(r._platform)}.svg" alt="${escapeHTML(r._platform)} logo" class="inline-platform-logo"><span>${escapeHTML(r._platform.split(" - ")[0])}</span></span></td>
+            <td><span class="status-pill ${statusClass}">${escapeHTML(r[FIELDS.SYSTEM_STATUS])}</span></td>
+            <td>${op}</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    static getPlatformSlug(platform) {
+      if (!platform) return "sineng";
+      const p = platform.toLowerCase();
+      if (p.includes("sineng")) return "sineng";
+      if (p.includes("huawei")) return "huawei";
+      if (p.includes("sungrow")) return "sungrow";
+      if (p.includes("goodwe")) return "goodwe";
+      return "sineng";
+    }
+
+    // ------------------------------------------------------------------------
+    // Table View & Multi-Filtering
+    // ------------------------------------------------------------------------
+    static renderTable() {
+      const allRecords = app.dataManager.getAll();
+      const filteredRecords = app.filterEngine.apply(allRecords);
+
+      // Update Stats Bar
+      const totalCount = allRecords.length;
+      const filteredCount = filteredRecords.length;
+      document.getElementById("tableRecordsCount").textContent = `Showing ${filteredCount} of ${totalCount} records`;
+
+      const m = app.dataManager.calculateMetrics(filteredRecords);
+      document.getElementById("tableSumDC").textContent = `Total DC: ${m.totalDC.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kWp`;
+      document.getElementById("tableSumAC").textContent = `Total AC: ${m.totalAC.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kW AC`;
+      document.getElementById("tableSumBattery").textContent = `Storage: ${m.totalBatteryCap.toFixed(2)} kWh`;
+
+      // Pagination
+      const pageSize = app.filterEngine.pageSize === "ALL" ? filteredRecords.length : parseInt(app.filterEngine.pageSize, 10);
+      const totalPages = Math.ceil(filteredRecords.length / (pageSize || 1)) || 1;
+      if (app.filterEngine.currentPage > totalPages) app.filterEngine.currentPage = 1;
+
+      const startIndex = (app.filterEngine.currentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, filteredRecords.length);
+      const pageRecords = filteredRecords.slice(startIndex, endIndex);
+
+      // Render Rows
+      const tbody = document.getElementById("installationsTableBody");
+      if (!tbody) return;
+
+      if (pageRecords.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="15" style="text-align: center; padding: 48px; color: #64748b;">
+              <svg viewBox="0 0 24 24" width="40" height="40" stroke="currentColor" stroke-width="1.5" fill="none" style="margin-bottom: 8px; opacity: 0.5;">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <div style="font-size: 1rem; font-weight: 600; color: #0f172a;">No installation records found</div>
+              <div style="font-size: 0.8rem; margin-top: 4px;">Try clearing search keywords or loosening filter restrictions.</div>
+            </td>
+          </tr>
+        `;
+      } else {
+        let html = "";
+        pageRecords.forEach((record) => {
+          // Find original index in allRecords
+          const origIndex = allRecords.indexOf(record);
+          const isPartner = record._category === CATEGORIES.EPC_PARTNER;
+          const partnerClass = isPartner ? "row-partner" : "";
+
+          const plantIdCell = record[FIELDS.PLANT_ID] === "N/A" 
+            ? `<span class="cell-plant-na">N/A (Partner)</span>` 
+            : `<span class="cell-plant-id">${escapeHTML(record[FIELDS.PLANT_ID])}</span>`;
+
+          const statusClass = (record[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational" ? "status-operational" : "status-offline";
+          
+          let operatorBadge = `<span class="operator-badge op-unspecified">-</span>`;
+          if (record[FIELDS.GRID_OPERATOR]) {
+            operatorBadge = `<span class="operator-badge op-${record[FIELDS.GRID_OPERATOR].toLowerCase()}">${escapeHTML(record[FIELDS.GRID_OPERATOR])}</span>`;
+          }
+
+          const photoCount = app.imageManager ? app.imageManager.getCount(record) : 0;
+          const photoBtnClass = photoCount > 0 ? "btn-photo-count has-photos" : "btn-photo-count";
+          const photoBtnLabel = photoCount > 0 ? `${photoCount}` : "+ Add";
+
+          const hasPdf = app.imageManager ? app.imageManager.hasNetMeterDoc(record) : false;
+          const pdfMeta = app.imageManager ? app.imageManager.getNetMeterMeta(record) : null;
+          const pdfCellHtml = hasPdf
+            ? `
+              <div class="table-pdf-cell-wrap">
+                <button type="button" class="btn-pdf-badge has-pdf" onclick="app.ui.openDrawer(${origIndex}, { scrollToNetMeter: true })" title="${escapeHTML(pdfMeta ? pdfMeta.fileName : 'Net Meter PDF')}">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>PDF</span>
+                </button>
+                <button type="button" class="btn-icon-table" onclick="app.imageManager.downloadNetMeterDoc(app.dataManager.get(${origIndex}))" title="Download Net Meter PDF">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+              </div>
+            `
+            : `
+              <button type="button" class="btn-pdf-badge" onclick="app.ui.openDrawer(${origIndex}, { scrollToNetMeter: true })" title="Upload Net Meter PDF">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>+ PDF</span>
+              </button>
+            `;
+
+          html += `
+            <tr class="${partnerClass}" data-index="${origIndex}">
+              <td>${plantIdCell}</td>
+              <td class="cell-customer" title="${escapeHTML(record[FIELDS.CUSTOMER])}">${escapeHTML(record[FIELDS.CUSTOMER])}</td>
+              <td class="cell-address" title="${escapeHTML(record[FIELDS.ADDRESS])}">${escapeHTML(record[FIELDS.ADDRESS])}</td>
+              <td class="cell-date">${escapeHTML(record[FIELDS.COMMISSIONING_DATE])}</td>
+              <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.DC_CAPACITY])}</td>
+              <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.INVERTER_CAPACITY])}</td>
+              <td class="cell-numeric text-right">${formatDCACRatio(record[FIELDS.DC_AC_RATIO], record)}</td>
+              <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.BATTERY_CAPACITY])}</td>
+              <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.BATTERY_POWER])}</td>
+              <td><span class="grid-badge">${escapeHTML(record[FIELDS.GRID_CONNECTION])}</span></td>
+              <td><span class="status-pill ${statusClass}">${escapeHTML(record[FIELDS.SYSTEM_STATUS])}</span></td>
+              <td>${operatorBadge}</td>
+              <td class="text-center" onclick="event.stopPropagation();">
+                <button type="button" class="${photoBtnClass}" onclick="app.ui.openDrawer(${origIndex}, { scrollToPhotos: true })" title="View or add site photos">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>${photoBtnLabel}</span>
+                </button>
+              </td>
+              <td class="text-center" onclick="event.stopPropagation();">
+                ${pdfCellHtml}
+              </td>
+              <td class="text-center" onclick="event.stopPropagation();">
+                <div class="table-action-btns">
+                  <button class="btn-icon-table" onclick="app.ui.openDrawer(${origIndex})" title="View Details">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <button class="btn-icon-table" onclick="app.ui.openEditModal(${origIndex})" title="Edit Installation">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="btn-icon-table btn-delete" onclick="app.ui.openDeleteModal(${origIndex})" title="Delete Record">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+
+        // Row click opens drawer
+        tbody.querySelectorAll("tr").forEach(tr => {
+          tr.addEventListener("click", () => {
+            const idx = parseInt(tr.getAttribute("data-index"), 10);
+            if (!isNaN(idx)) AppUI.openDrawer(idx);
+          });
+        });
+      }
+
+      // Render Pagination Bar
+      AppUI.renderPagination(filteredRecords.length, startIndex, endIndex, totalPages);
+
+      // Render Active Filter Chips
+      AppUI.renderActiveFilterChips();
+    }
+
+    static renderPagination(totalCount, startIndex, endIndex, totalPages) {
+      const infoEl = document.getElementById("paginationInfo");
+      const ctrlEl = document.getElementById("paginationControls");
+      if (!infoEl || !ctrlEl) return;
+
+      if (totalCount === 0) {
+        infoEl.textContent = "Showing 0 records";
+        ctrlEl.innerHTML = "";
+        return;
+      }
+
+      infoEl.textContent = `Showing ${startIndex + 1}-${endIndex} of ${totalCount} records`;
+
+      let html = `
+        <button class="page-btn" ${app.filterEngine.currentPage === 1 ? 'disabled' : ''} onclick="app.ui.changePage(${app.filterEngine.currentPage - 1})">&larr;</button>
+      `;
+
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || (p >= app.filterEngine.currentPage - 1 && p <= app.filterEngine.currentPage + 1)) {
+          html += `
+            <button class="page-btn ${p === app.filterEngine.currentPage ? 'active' : ''}" onclick="app.ui.changePage(${p})">${p}</button>
+          `;
+        } else if (p === app.filterEngine.currentPage - 2 || p === app.filterEngine.currentPage + 2) {
+          html += `<span style="padding: 0 4px; color: #94a3b8;">...</span>`;
+        }
+      }
+
+      html += `
+        <button class="page-btn" ${app.filterEngine.currentPage === totalPages ? 'disabled' : ''} onclick="app.ui.changePage(${app.filterEngine.currentPage + 1})">&rarr;</button>
+      `;
+
+      ctrlEl.innerHTML = html;
+    }
+
+    static changePage(page) {
+      app.filterEngine.currentPage = page;
+      AppUI.renderTable();
+    }
+
+    static renderActiveFilterChips() {
+      const container = document.getElementById("activeFilterTags");
+      if (!container) return;
+
+      const filters = app.filterEngine.state;
+      const chips = [];
+
+      if (filters.searchTerm) {
+        chips.push({ key: "searchTerm", label: `Search: "${filters.searchTerm}"` });
+      }
+      if (filters.platform !== "ALL") {
+        chips.push({ key: "platform", label: `Platform: ${filters.platform}` });
+      }
+      if (filters.status !== "ALL") {
+        chips.push({ key: "status", label: `Status: ${filters.status}` });
+      }
+      if (filters.operator !== "ALL") {
+        chips.push({ key: "operator", label: `Operator: ${filters.operator}` });
+      }
+      if (filters.gridConnection !== "ALL") {
+        chips.push({ key: "gridConnection", label: `Connection: ${filters.gridConnection}` });
+      }
+      if (filters.phase !== "ALL") {
+        chips.push({ key: "phase", label: `Phase: ${filters.phase}` });
+      }
+      if (filters.battery !== "ALL") {
+        chips.push({ key: "battery", label: filters.battery === "YES" ? "Storage: Battery Installed" : "Storage: No Battery" });
+      }
+      if (filters.category !== "ALL") {
+        chips.push({ key: "category", label: `Category: ${filters.category}` });
+      }
+      if (filters.dateFrom) {
+        chips.push({ key: "dateFrom", label: `From: ${filters.dateFrom}` });
+      }
+      if (filters.dateTo) {
+        chips.push({ key: "dateTo", label: `To: ${filters.dateTo}` });
+      }
+      if (filters.minDC !== null && filters.minDC !== "") {
+        chips.push({ key: "minDC", label: `Min DC: ${filters.minDC} kWp` });
+      }
+      if (filters.maxDC !== null && filters.maxDC !== "") {
+        chips.push({ key: "maxDC", label: `Max DC: ${filters.maxDC} kWp` });
+      }
+
+      if (chips.length === 0) {
+        container.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      container.style.display = "flex";
+      let html = "";
+      chips.forEach(c => {
+        html += `
+          <div class="filter-tag">
+            <span>${escapeHTML(c.label)}</span>
+            <span class="filter-tag-remove" onclick="app.ui.removeFilterChip('${c.key}')">&times;</span>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    static removeFilterChip(key) {
+      if (key === "platform" || key === "status" || key === "operator" || key === "gridConnection" || key === "phase" || key === "battery" || key === "category") {
+        app.filterEngine.setFilter(key, "ALL");
+      } else if (key === "minDC" || key === "maxDC") {
+        app.filterEngine.setFilter(key, null);
+      } else {
+        app.filterEngine.setFilter(key, "");
+      }
+      AppUI.syncFilterControls();
+      AppUI.renderTable();
+    }
+
+    static syncFilterControls() {
+      const f = app.filterEngine.state;
+      const get = id => document.getElementById(id);
+
+      if (get("tableSearchInput")) get("tableSearchInput").value = f.searchTerm;
+      if (get("globalSearchInput")) get("globalSearchInput").value = f.searchTerm;
+      if (get("filterPlatform")) get("filterPlatform").value = f.platform;
+      if (get("filterStatus")) get("filterStatus").value = f.status;
+      if (get("filterOperator")) get("filterOperator").value = f.operator;
+      if (get("filterGridConnection")) get("filterGridConnection").value = f.gridConnection;
+      if (get("filterPhase")) get("filterPhase").value = f.phase;
+      if (get("filterBattery")) get("filterBattery").value = f.battery;
+      if (get("filterCategory")) get("filterCategory").value = f.category;
+      if (get("filterDateFrom")) get("filterDateFrom").value = f.dateFrom;
+      if (get("filterDateTo")) get("filterDateTo").value = f.dateTo;
+      if (get("filterMinDC")) get("filterMinDC").value = f.minDC || "";
+      if (get("filterMaxDC")) get("filterMaxDC").value = f.maxDC || "";
+
+      // Badge count for advanced filters
+      const advCount = app.filterEngine.getActiveFilterCount();
+      const badge = document.getElementById("activeFilterCount");
+      if (badge) {
+        if (advCount > 0) {
+          badge.style.display = "inline-block";
+          badge.textContent = advCount;
+        } else {
+          badge.style.display = "none";
+        }
+      }
+    }
+
+    static bindSearchAndFilters() {
+      // Global Search input (header)
+      const globalInput = document.getElementById("globalSearchInput");
+      const globalClear = document.getElementById("globalSearchClear");
+
+      if (globalInput) {
+        globalInput.addEventListener("input", (e) => {
+          const val = e.target.value;
+          app.filterEngine.setFilter("searchTerm", val);
+          if (globalClear) globalClear.style.display = val ? "block" : "none";
+          AppUI.syncFilterControls();
+          if (!window.location.hash.includes("all") && !window.location.hash.includes("sineng") && !window.location.hash.includes("huawei") && !window.location.hash.includes("sungrow") && !window.location.hash.includes("goodwe") && !window.location.hash.includes("epc-partners")) {
+            window.location.hash = "#all";
+          }
+          AppUI.renderTable();
+        });
+
+        // Global hotkey '/' focuses search
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+            e.preventDefault();
+            globalInput.focus();
+            globalInput.select();
+          }
+        });
+      }
+
+      if (globalClear) {
+        globalClear.onclick = () => {
+          globalInput.value = "";
+          globalClear.style.display = "none";
+          app.filterEngine.setFilter("searchTerm", "");
+          AppUI.syncFilterControls();
+          AppUI.renderTable();
+        };
+      }
+
+      // Table Search Input
+      const tableInput = document.getElementById("tableSearchInput");
+      if (tableInput) {
+        tableInput.addEventListener("input", (e) => {
+          app.filterEngine.setFilter("searchTerm", e.target.value);
+          AppUI.syncFilterControls();
+          AppUI.renderTable();
+        });
+      }
+
+      // Standard select filters
+      const bindSelect = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("change", (e) => {
+            app.filterEngine.setFilter(key, e.target.value);
+            AppUI.syncFilterControls();
+            AppUI.renderTable();
+          });
+        }
+      };
+
+      bindSelect("filterPlatform", "platform");
+      bindSelect("filterStatus", "status");
+      bindSelect("filterOperator", "operator");
+      bindSelect("filterGridConnection", "gridConnection");
+      bindSelect("filterPhase", "phase");
+      bindSelect("filterBattery", "battery");
+      bindSelect("filterCategory", "category");
+
+      // Date and range inputs
+      const bindInput = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("change", (e) => {
+            app.filterEngine.setFilter(key, e.target.value);
+            AppUI.syncFilterControls();
+            AppUI.renderTable();
+          });
+        }
+      };
+
+      bindInput("filterDateFrom", "dateFrom");
+      bindInput("filterDateTo", "dateTo");
+      bindInput("filterMinDC", "minDC");
+      bindInput("filterMaxDC", "maxDC");
+
+      // Advanced filters toggle accordion
+      const btnToggleAdv = document.getElementById("btnToggleAdvancedFilters");
+      const advRow = document.getElementById("secondaryFilterRow");
+      if (btnToggleAdv && advRow) {
+        btnToggleAdv.onclick = () => {
+          const isHidden = advRow.style.display === "none";
+          advRow.style.display = isHidden ? "grid" : "none";
+        };
+      }
+
+      // Clear all filters button
+      const btnClear = document.getElementById("btnClearAllFilters");
+      if (btnClear) {
+        btnClear.onclick = () => {
+          app.filterEngine.clearFilters();
+          AppUI.syncFilterControls();
+          AppUI.renderTable();
+        };
+      }
+
+      // Page size selector
+      const pageSizeSelect = document.getElementById("pageSizeSelect");
+      if (pageSizeSelect) {
+        pageSizeSelect.addEventListener("change", (e) => {
+          app.filterEngine.pageSize = e.target.value;
+          app.filterEngine.currentPage = 1;
+          AppUI.renderTable();
+        });
+      }
+    }
+
+    static bindTableSorting() {
+      document.querySelectorAll(".th-sortable").forEach(th => {
+        th.addEventListener("click", () => {
+          const field = th.getAttribute("data-sort");
+          if (app.filterEngine.sortField === field) {
+            app.filterEngine.sortOrder = app.filterEngine.sortOrder === "asc" ? "desc" : "asc";
+          } else {
+            app.filterEngine.sortField = field;
+            app.filterEngine.sortOrder = "desc";
+          }
+
+          // Update header styles
+          document.querySelectorAll(".th-sortable").forEach(el => {
+            el.classList.remove("sort-asc", "sort-desc");
+          });
+          th.classList.add(app.filterEngine.sortOrder === "asc" ? "sort-asc" : "sort-desc");
+
+          AppUI.renderTable();
+        });
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // Portfolio & Audit View
+    // ------------------------------------------------------------------------
+    static renderPortfolioAudit() {
+      const allRecords = app.dataManager.getAll();
+      const audit = DiscrepancyAuditor.analyze(allRecords);
+
+      document.getElementById("auditLiveCount").textContent = audit.live.totalInstallations;
+      document.getElementById("auditLiveDC").textContent = `${audit.live.totalDC.toFixed(3)} kWp`;
+      document.getElementById("auditLiveAC").textContent = `${audit.live.totalAC.toFixed(1)} kW AC`;
+      document.getElementById("auditLiveRatio").textContent = audit.live.overallRatio.toFixed(8);
+      document.getElementById("auditLiveStorage").textContent = `${audit.live.totalBatteryCap.toFixed(1)} kWh`;
+
+      const sign = val => val >= 0 ? `+${val}` : `${val}`;
+      document.getElementById("auditDeltaDC").textContent = `${sign(audit.deltaDC.toFixed(3))} kWp (${sign(audit.deltaDCPct.toFixed(2))}%)`;
+      document.getElementById("auditDeltaAC").textContent = `${sign(audit.deltaAC.toFixed(1))} kW AC (${sign(audit.deltaACPct.toFixed(2))}%)`;
+      document.getElementById("auditDeltaRatio").textContent = `${sign(audit.deltaRatio.toFixed(4))} (${sign(audit.deltaRatioPct.toFixed(2))}%)`;
+      document.getElementById("auditDeltaStorage").textContent = `${sign(audit.deltaStorage.toFixed(1))} kWh (${sign(audit.deltaStoragePct.toFixed(2))}%)`;
+
+      const btnExportAudit = document.getElementById("btnExportPortfolioSummaryReport");
+      if (btnExportAudit) {
+        btnExportAudit.onclick = () => {
+          ExcelService.exportFullWorkbook(allRecords);
+        };
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // Deep Analytics View
+    // ------------------------------------------------------------------------
+    static renderAnalytics() {
+      const container = document.getElementById("analyticsCardsContainer");
+      if (!container) return;
+
+      const records = app.dataManager.getAll();
+      const m = app.dataManager.calculateMetrics(records);
+
+      let html = `
+        <div class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <span class="kpi-title">Average Plant DC Size</span>
+            <div class="kpi-value-row">
+              <span class="kpi-number">${(m.totalDC / (records.length || 1)).toFixed(2)}</span>
+              <span class="kpi-unit">kWp</span>
+            </div>
+            <span class="kpi-subtext">Across ${records.length} installations</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Average Inverter Size</span>
+            <div class="kpi-value-row">
+              <span class="kpi-number">${(m.totalAC / (records.length || 1)).toFixed(2)}</span>
+              <span class="kpi-unit">kW AC</span>
+            </div>
+            <span class="kpi-subtext">Nominal generator AC rating</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Avg Storage Capacity</span>
+            <div class="kpi-value-row">
+              <span class="kpi-number">${(m.totalBatteryCap / (m.batterySystemsCount || 1)).toFixed(2)}</span>
+              <span class="kpi-unit">kWh</span>
+            </div>
+            <span class="kpi-subtext">Across ${m.batterySystemsCount} hybrid plants</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">CEB Interconnection</span>
+            <div class="kpi-value-row">
+              <span class="kpi-number">${records.filter(r => (r[FIELDS.GRID_OPERATOR] || "").toUpperCase() === "CEB").length}</span>
+              <span class="kpi-unit">Sites</span>
+            </div>
+            <span class="kpi-subtext">National Grid Authority</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">LECO Interconnection</span>
+            <div class="kpi-value-row">
+              <span class="kpi-number">${records.filter(r => (r[FIELDS.GRID_OPERATOR] || "").toUpperCase() === "LECO").length}</span>
+              <span class="kpi-unit">Sites</span>
+            </div>
+            <span class="kpi-subtext">Lanka Electricity Co.</span>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      // Print report trigger
+      const btnPrint = document.getElementById("btnPrintAnalyticsReport");
+      if (btnPrint) {
+        btnPrint.onclick = () => window.print();
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // Settings View & LocalStorage Management
+    // ------------------------------------------------------------------------
+    static renderSettings() {
+      // Storage estimation
+      const json = localStorage.getItem(STORAGE_KEY) || "";
+      const bytes = new Blob([json]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const pct = Math.min((bytes / (5 * 1024 * 1024)) * 100, 100).toFixed(2);
+
+      const usageEl = document.getElementById("storageUsageDetails");
+      const meterFill = document.getElementById("storageMeterFill");
+      const pill = document.getElementById("storageUsagePill");
+
+      if (usageEl) usageEl.textContent = `${kb} KB / ~5,000 KB (${pct}%)`;
+      if (meterFill) meterFill.style.width = `${Math.max(pct, 1)}%`;
+      if (pill) pill.textContent = `LocalStorage: ${kb} KB Active`;
+
+      const imgSummaryEl = document.getElementById("imageStorageSummary");
+      if (imgSummaryEl && app.imageManager) {
+        imgSummaryEl.textContent = `${app.imageManager.totalCount} photo(s) (${formatBytes(app.imageManager.totalBytes)})`;
+      }
+
+      const netMeterSummaryEl = document.getElementById("netMeterStorageSummary");
+      if (netMeterSummaryEl && app.imageManager) {
+        netMeterSummaryEl.textContent = `${app.imageManager.netMeterCount} PDF(s) (${formatBytes(app.imageManager.netMeterBytes)})`;
+      }
+
+      // Reset to Seed Data
+      const btnReset = document.getElementById("btnResetToSeedData");
+      if (btnReset) {
+        btnReset.onclick = () => {
+          if (confirm("Reset database to the exact original 38 records transcribed from Solar PV & Battery Register.xlsx? Any custom edits will be reverted.")) {
+            app.dataManager.resetToSeed();
+            AppUI.renderAll();
+            AppUI.showToast("Database successfully restored to original 38 factory records.", "success");
+          }
+        };
+      }
+
+      // Backup JSON
+      const btnBackup = document.getElementById("btnBackupDatabase");
+      if (btnBackup) {
+        btnBackup.onclick = () => {
+          const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(app.dataManager.getAll(), null, 2));
+          const dlAnchor = document.createElement("a");
+          dlAnchor.setAttribute("href", dataStr);
+          dlAnchor.setAttribute("download", `solar_pv_database_backup_${new Date().toISOString().split("T")[0]}.json`);
+          document.body.appendChild(dlAnchor);
+          dlAnchor.click();
+          dlAnchor.remove();
+          AppUI.showToast("System database backup created successfully.", "success");
+        };
+      }
+
+      // Restore JSON
+      const restoreInput = document.getElementById("restoreJsonInput");
+      if (restoreInput) {
+        restoreInput.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            try {
+              const imported = JSON.parse(event.target.result);
+              if (Array.isArray(imported)) {
+                app.dataManager.records = imported;
+                app.dataManager.save();
+                AppUI.renderAll();
+                AppUI.showToast(`Restored ${imported.length} records from backup file.`, "success");
+              } else {
+                throw new Error("Invalid JSON format");
+              }
+            } catch (err) {
+              AppUI.showToast(`Failed to restore backup: ${err.message}`, "danger");
+            }
+          };
+          reader.readAsText(file);
+        };
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // Installation Details Drawer
+    // ------------------------------------------------------------------------
+    static openDrawer(index, options = {}) {
+      const record = app.dataManager.get(index);
+      if (!record) return;
+
+      AppUI.revokeDrawerUrls();
+
+      const overlay = document.getElementById("drawerOverlay");
+      const body = document.getElementById("drawerBody");
+      const platformBadge = document.getElementById("drawerPlatformBadge");
+      const categoryBadge = document.getElementById("drawerCategoryBadge");
+      const sourceSheet = document.getElementById("drawerSourceSheet");
+
+      const platformName = record._platform || PLATFORMS.SINENG;
+      const platformSlug = AppUI.getPlatformSlug(platformName);
+      platformBadge.className = `badge badge-platform badge-${platformSlug}`;
+      platformBadge.innerHTML = `<img src="assets/logos/${platformSlug}.svg" alt="${escapeHTML(platformName)} logo" class="badge-platform-logo"><span>${escapeHTML(platformName)}</span>`;
+      categoryBadge.className = "badge badge-category";
+      categoryBadge.textContent = record._category || CATEGORIES.STANDARD;
+      sourceSheet.textContent = `Source Worksheet: ${record._sourceWorksheet || record._platform} • Table: ${record._sourceTable || 'Main'}`;
+
+      const dc = parseNumeric(record[FIELDS.DC_CAPACITY]);
+      const ac = parseNumeric(record[FIELDS.INVERTER_CAPACITY]);
+      const ratioDisplay = formatDCACRatio(record[FIELDS.DC_AC_RATIO], record);
+
+      body.innerHTML = `
+        <div class="detail-hero">
+          <div class="detail-plant-id-badge">${escapeHTML(record[FIELDS.PLANT_ID])}</div>
+          <div class="detail-customer-name">${escapeHTML(record[FIELDS.CUSTOMER])}</div>
+          <div class="detail-address">${escapeHTML(record[FIELDS.ADDRESS])}</div>
+        </div>
+
+        <div class="detail-section" id="drawerPhotosSection">
+          <div class="drawer-photos-header">
+            <h4 class="detail-section-title">Site Photos &amp; Gallery <span class="badge" id="drawerPhotosCountBadge">0</span></h4>
+            <div class="drawer-photos-actions">
+              <button type="button" class="btn btn-sm btn-outline" id="drawerBtnDownloadAllPhotos" style="display: none;">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download All</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-primary" id="drawerBtnAddPhotos">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Photos</span>
+              </button>
+            </div>
+          </div>
+          <div class="drawer-photo-dropzone" id="drawerPhotoDropzone">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span><strong>Click to upload</strong> or drag &amp; drop site photos here</span>
+            <input type="file" id="drawerPhotoInput" accept="image/*" multiple style="display: none;">
+          </div>
+          <div id="drawerPhotosGallery"></div>
+        </div>
+
+        <div class="detail-section" id="drawerNetMeterSection">
+          <div class="drawer-photos-header">
+            <h4 class="detail-section-title">Net Meter Document (PDF)</h4>
+            <div class="drawer-photos-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="drawerBtnUploadNetMeter">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="drawerBtnUploadNetMeterLabel">Upload PDF</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="drawerNetMeterInput" accept="application/pdf,.pdf" style="display: none;">
+          <div id="drawerNetMeterContainer"></div>
+        </div>
+
+        <div class="detail-section">
+          <h4 class="detail-section-title">Technical Capacities &amp; Inverter Specifications</h4>
+          <div class="detail-fields-grid">
+            <div class="detail-field">
+              <span class="detail-field-label">5. DC Capacity (kWp)</span>
+              <span class="detail-field-value value-highlight font-mono">${formatNumeric(record[FIELDS.DC_CAPACITY])} kWp</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">6. Inverter Capacity (kW AC)</span>
+              <span class="detail-field-value font-mono">${formatNumeric(record[FIELDS.INVERTER_CAPACITY])} kW AC</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">7. DC/AC Ratio</span>
+              <span class="detail-field-value font-mono">${ratioDisplay}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Original Formula</span>
+              <span class="detail-field-value font-mono text-muted">${escapeHTML(record[FIELDS.DC_AC_RATIO])}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4 class="detail-section-title">Battery Energy Storage System (BESS)</h4>
+          <div class="detail-fields-grid">
+            <div class="detail-field">
+              <span class="detail-field-label">8. Battery Capacity (kWh)</span>
+              <span class="detail-field-value font-mono">${record[FIELDS.BATTERY_CAPACITY] === '-' ? '-' : formatNumeric(record[FIELDS.BATTERY_CAPACITY]) + ' kWh'}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">9. Battery Power (kW)</span>
+              <span class="detail-field-value font-mono">${record[FIELDS.BATTERY_POWER] === '-' ? '-' : formatNumeric(record[FIELDS.BATTERY_POWER]) + ' kW'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4 class="detail-section-title">Grid Interconnection &amp; Operations</h4>
+          <div class="detail-fields-grid">
+            <div class="detail-field">
+              <span class="detail-field-label">4. Commissioning Date</span>
+              <span class="detail-field-value font-mono">${escapeHTML(record[FIELDS.COMMISSIONING_DATE])}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">10. Grid Connection</span>
+              <span class="detail-field-value">${escapeHTML(record[FIELDS.GRID_CONNECTION])}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">11. System Status</span>
+              <span class="detail-field-value">${escapeHTML(record[FIELDS.SYSTEM_STATUS])}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">12. Grid Operator</span>
+              <span class="detail-field-value">${escapeHTML(record[FIELDS.GRID_OPERATOR]) || '<span class="text-muted">Unspecified / Blank</span>'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4 class="detail-section-title">Record Provenance &amp; Audit Metadata</h4>
+          <div class="detail-fields-grid">
+            <div class="detail-field">
+              <span class="detail-field-label">Source Workbook</span>
+              <span class="detail-field-value">Solar PV &amp; Battery Register.xlsx</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Source Worksheet</span>
+              <span class="detail-field-value">${escapeHTML(record._sourceWorksheet || record._platform)}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Original Table Name</span>
+              <span class="detail-field-value font-mono">${escapeHTML(record._sourceTable || 'Main Registry')}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Category Classification</span>
+              <span class="detail-field-value">${escapeHTML(record._category || CATEGORIES.STANDARD)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind Drawer Photo Upload Controls
+      const photoDropzone = document.getElementById("drawerPhotoDropzone");
+      const photoInput = document.getElementById("drawerPhotoInput");
+      const btnAddPhotos = document.getElementById("drawerBtnAddPhotos");
+      const btnDownloadAll = document.getElementById("drawerBtnDownloadAllPhotos");
+
+      const handleUploadFiles = async (files) => {
+        const added = await app.imageManager.addImages(record, files);
+        if (added > 0) {
+          AppUI.showToast(`Added ${added} photo(s) to ${record[FIELDS.PLANT_ID]}.`, "success");
+          await AppUI.renderDrawerPhotos(record, index);
+          AppUI.renderTable();
+          AppUI.renderSettings();
+          AppUI.updatePhotoExportMeta();
+        }
+      };
+
+      if (btnAddPhotos && photoInput) {
+        btnAddPhotos.onclick = () => photoInput.click();
+      }
+      if (photoDropzone && photoInput) {
+        photoDropzone.onclick = () => photoInput.click();
+        photoDropzone.ondragover = (e) => {
+          e.preventDefault();
+          photoDropzone.classList.add("dragover");
+        };
+        photoDropzone.ondragleave = () => photoDropzone.classList.remove("dragover");
+        photoDropzone.ondrop = (e) => {
+          e.preventDefault();
+          photoDropzone.classList.remove("dragover");
+          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleUploadFiles(e.dataTransfer.files);
+          }
+        };
+        photoInput.onchange = (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            handleUploadFiles(e.target.files);
+            photoInput.value = "";
+          }
+        };
+      }
+      if (btnDownloadAll) {
+        btnDownloadAll.onclick = () => app.imageManager.downloadForSite(record);
+      }
+
+      AppUI.renderDrawerPhotos(record, index);
+      AppUI.renderDrawerNetMeterDoc(record, index);
+
+      // Bind Drawer Net Meter PDF Upload
+      const btnUploadNetMeter = document.getElementById("drawerBtnUploadNetMeter");
+      const netMeterInput = document.getElementById("drawerNetMeterInput");
+      if (btnUploadNetMeter && netMeterInput) {
+        btnUploadNetMeter.onclick = () => netMeterInput.click();
+        netMeterInput.onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const ok = await app.imageManager.saveNetMeterDoc(record, file);
+          netMeterInput.value = "";
+          if (ok) {
+            AppUI.showToast(`Saved Net Meter PDF for ${record[FIELDS.PLANT_ID]}.`, "success");
+            await AppUI.renderDrawerNetMeterDoc(record, index);
+            AppUI.renderTable();
+            AppUI.renderSettings();
+            AppUI.updatePhotoExportMeta();
+          }
+        };
+      }
+
+      // Drawer Actions
+      document.getElementById("drawerBtnEdit").onclick = () => {
+        AppUI.closeDrawer();
+        AppUI.openEditModal(index);
+      };
+
+      document.getElementById("drawerBtnDelete").onclick = () => {
+        AppUI.closeDrawer();
+        AppUI.openDeleteModal(index);
+      };
+
+      const btnShareWhatsApp = document.getElementById("drawerBtnShareWhatsApp");
+      if (btnShareWhatsApp) {
+        btnShareWhatsApp.onclick = () => AppUI.shareRecordOnWhatsApp(record, ratioDisplay);
+      }
+
+      overlay.classList.add("active");
+      if (options.scrollToPhotos) {
+        setTimeout(() => {
+          const sec = document.getElementById("drawerPhotosSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      } else if (options.scrollToNetMeter) {
+        setTimeout(() => {
+          const sec = document.getElementById("drawerNetMeterSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
+    }
+
+    static async renderDrawerNetMeterDoc(record, recordIndex) {
+      const container = document.getElementById("drawerNetMeterContainer");
+      const uploadLabel = document.getElementById("drawerBtnUploadNetMeterLabel");
+      if (!container) return;
+
+      const doc = await app.imageManager.getNetMeterDoc(record);
+      if (uploadLabel) {
+        uploadLabel.textContent = doc ? "Replace PDF" : "Upload PDF";
+      }
+
+      if (!doc) {
+        container.innerHTML = `
+          <div class="drawer-photo-dropzone" id="drawerNetMeterDropzone">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span><strong>Click to upload</strong> or drag &amp; drop Net Meter PDF here</span>
+          </div>
+        `;
+        const dz = document.getElementById("drawerNetMeterDropzone");
+        const input = document.getElementById("drawerNetMeterInput");
+        if (dz && input) {
+          dz.onclick = () => input.click();
+          dz.ondragover = (e) => {
+            e.preventDefault();
+            dz.classList.add("dragover");
+          };
+          dz.ondragleave = () => dz.classList.remove("dragover");
+          dz.ondrop = async (e) => {
+            e.preventDefault();
+            dz.classList.remove("dragover");
+            const file = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) {
+              const ok = await app.imageManager.saveNetMeterDoc(record, file);
+              if (ok) {
+                AppUI.showToast(`Saved Net Meter PDF for ${record[FIELDS.PLANT_ID]}.`, "success");
+                await AppUI.renderDrawerNetMeterDoc(record, recordIndex);
+                AppUI.renderTable();
+                AppUI.renderSettings();
+                AppUI.updatePhotoExportMeta();
+              }
+            }
+          };
+        }
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="net-meter-card">
+          <div class="net-meter-file-info">
+            <div class="net-meter-icon-box">PDF</div>
+            <div class="net-meter-text">
+              <span class="net-meter-filename" title="${escapeHTML(doc.fileName)}">${escapeHTML(doc.fileName)}</span>
+              <span class="net-meter-meta">${formatBytes(doc.size)} • Uploaded ${new Date(doc.createdAt).toLocaleDateString()}</span>
+            </div>
+          </div>
+          <div class="net-meter-card-actions">
+            <button type="button" class="btn btn-sm btn-outline" id="drawerBtnViewNetMeter">View</button>
+            <button type="button" class="btn btn-sm btn-primary" id="drawerBtnDownloadNetMeter">Download</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" id="drawerBtnDeleteNetMeter">Delete</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("drawerBtnViewNetMeter").onclick = () => app.imageManager.viewNetMeterDoc(record);
+      document.getElementById("drawerBtnDownloadNetMeter").onclick = () => app.imageManager.downloadNetMeterDoc(record);
+      document.getElementById("drawerBtnDeleteNetMeter").onclick = async () => {
+        await app.imageManager.deleteNetMeterDoc(record);
+        AppUI.showToast("Net Meter PDF removed.", "info");
+        await AppUI.renderDrawerNetMeterDoc(record, recordIndex);
+        AppUI.renderTable();
+        AppUI.renderSettings();
+        AppUI.updatePhotoExportMeta();
+      };
+    }
+
+    static revokeDrawerUrls() {
+      if (Array.isArray(AppUI.drawerObjectUrls)) {
+        AppUI.drawerObjectUrls.forEach(u => URL.revokeObjectURL(u));
+      }
+      AppUI.drawerObjectUrls = [];
+    }
+
+    static async renderDrawerPhotos(record, recordIndex) {
+      const gallery = document.getElementById("drawerPhotosGallery");
+      const countBadge = document.getElementById("drawerPhotosCountBadge");
+      const btnDownloadAll = document.getElementById("drawerBtnDownloadAllPhotos");
+      if (!gallery) return;
+
+      AppUI.revokeDrawerUrls();
+      const images = await app.imageManager.getImages(record);
+
+      if (countBadge) countBadge.textContent = images.length;
+      if (btnDownloadAll) btnDownloadAll.style.display = images.length > 0 ? "inline-flex" : "none";
+
+      if (images.length === 0) {
+        gallery.innerHTML = `<div class="site-photos-empty">No photos attached to this site yet. Upload images above.</div>`;
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "site-photos-grid";
+
+      images.forEach((img, idx) => {
+        const blobUrl = URL.createObjectURL(app.imageManager.toBlob(img));
+        AppUI.drawerObjectUrls.push(blobUrl);
+
+        const card = document.createElement("div");
+        card.className = "site-photo-card";
+        card.innerHTML = `
+          <div class="site-photo-thumb-wrap" title="Click to preview (${escapeHTML(img.fileName)})">
+            <img src="${blobUrl}" alt="${escapeHTML(img.fileName)}" class="site-photo-thumb">
+          </div>
+          <div class="site-photo-footer">
+            <span class="site-photo-name" title="${escapeHTML(img.fileName)} • ${formatBytes(img.size)}">${escapeHTML(img.fileName)}</span>
+            <div class="site-photo-btns">
+              <button type="button" class="btn-icon-table btn-photo-dl" title="Download photo">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+              <button type="button" class="btn-icon-table btn-delete btn-photo-del" title="Delete photo">
+                <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".site-photo-thumb-wrap").onclick = () => {
+          AppUI.openLightbox(record, idx, recordIndex);
+        };
+        card.querySelector(".btn-photo-dl").onclick = () => {
+          app.imageManager.downloadSingle(img, record);
+        };
+        card.querySelector(".btn-photo-del").onclick = async () => {
+          await app.imageManager.deleteImage(img.id);
+          AppUI.showToast(`Removed ${img.fileName}`, "info");
+          await AppUI.renderDrawerPhotos(record, recordIndex);
+          AppUI.renderTable();
+          AppUI.renderSettings();
+          AppUI.updatePhotoExportMeta();
+        };
+
+        grid.appendChild(card);
+      });
+
+      gallery.innerHTML = "";
+      gallery.appendChild(grid);
+    }
+
+    static shareRecordOnWhatsApp(record, ratioDisplay = null) {
+      if (!record) return;
+      const ratio = ratioDisplay || formatDCACRatio(record[FIELDS.DC_AC_RATIO], record);
+      const cleanRatio = String(ratio).replace(/<[^>]+>/g, "").trim() || "-";
+      const dcText = record[FIELDS.DC_CAPACITY] === "-" ? "-" : `${formatNumeric(record[FIELDS.DC_CAPACITY])} kWp`;
+      const acText = record[FIELDS.INVERTER_CAPACITY] === "-" ? "-" : `${formatNumeric(record[FIELDS.INVERTER_CAPACITY])} kW AC`;
+      const batCapText = record[FIELDS.BATTERY_CAPACITY] === "-" ? "-" : `${formatNumeric(record[FIELDS.BATTERY_CAPACITY])} kWh`;
+      const batPowText = record[FIELDS.BATTERY_POWER] === "-" ? "-" : `${formatNumeric(record[FIELDS.BATTERY_POWER])} kW`;
+
+      const lines = [
+        `*EXIMIUS POWER & ENERGY — Site Details*`,
+        `────────────────────`,
+        `*Plant ID:* ${record[FIELDS.PLANT_ID] || "N/A"}`,
+        `*Customer:* ${record[FIELDS.CUSTOMER] || "-"}`,
+        `*Address:* ${record[FIELDS.ADDRESS] || "-"}`,
+        `*Platform:* ${record._platform || "-"}`,
+        `*Commissioning Date:* ${record[FIELDS.COMMISSIONING_DATE] || "-"}`,
+        `*DC Capacity:* ${dcText}`,
+        `*Inverter Capacity:* ${acText}`,
+        `*DC/AC Ratio:* ${cleanRatio}`,
+        `*Battery Capacity:* ${batCapText}`,
+        `*Battery Power:* ${batPowText}`,
+        `*Grid Connection:* ${record[FIELDS.GRID_CONNECTION] || "-"}`,
+        `*System Status:* ${record[FIELDS.SYSTEM_STATUS] || "-"}`,
+        `*Grid Operator:* ${record[FIELDS.GRID_OPERATOR] || "Unspecified"}`
+      ];
+
+      const url = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    static openDrawerByPlantId(plantId) {
+      const records = app.dataManager.getAll();
+      const idx = records.findIndex(r => r[FIELDS.PLANT_ID] === plantId);
+      if (idx !== -1) AppUI.openDrawer(idx);
+    }
+
+    static closeDrawer() {
+      AppUI.revokeDrawerUrls();
+      const overlay = document.getElementById("drawerOverlay");
+      if (overlay) overlay.classList.remove("active");
+    }
+
+    // ------------------------------------------------------------------------
+    // Add / Edit Modal & Form Validation
+    // ------------------------------------------------------------------------
+    static openAddModal() {
+      const modalOverlay = document.getElementById("formModalOverlay");
+      const title = document.getElementById("formModalTitle");
+      const form = document.getElementById("recordForm");
+
+      title.textContent = "Add New Installation";
+      form.reset();
+      document.getElementById("formRecordIndex").value = "";
+      document.getElementById("formPlantIdError").textContent = "";
+
+      AppUI.pendingFormFiles = [];
+      AppUI.pendingNetMeterFile = null;
+      AppUI.pendingRemoveNetMeter = false;
+      AppUI.renderFormPhotosPreview(null);
+      AppUI.renderFormNetMeterPreview(null);
+
+      // Set default commissioning date to today
+      document.getElementById("formCommissioningDate").value = new Date().toISOString().split("T")[0];
+
+      modalOverlay.classList.add("active");
+      document.getElementById("formPlantId").focus();
+    }
+
+    static openEditModal(index) {
+      const record = app.dataManager.get(index);
+      if (!record) return;
+
+      const modalOverlay = document.getElementById("formModalOverlay");
+      const title = document.getElementById("formModalTitle");
+      title.textContent = `Edit Installation: ${record[FIELDS.PLANT_ID]}`;
+
+      document.getElementById("formRecordIndex").value = index;
+      document.getElementById("formPlatform").value = record._platform || PLATFORMS.SINENG;
+      document.getElementById("formCategory").value = record._category || CATEGORIES.STANDARD;
+      document.getElementById("formPlantId").value = record[FIELDS.PLANT_ID] || "";
+      document.getElementById("formCustomer").value = record[FIELDS.CUSTOMER] || "";
+      document.getElementById("formAddress").value = record[FIELDS.ADDRESS] || "";
+      document.getElementById("formCommissioningDate").value = record[FIELDS.COMMISSIONING_DATE] || "";
+      document.getElementById("formDcCapacity").value = record[FIELDS.DC_CAPACITY] !== undefined ? record[FIELDS.DC_CAPACITY] : "";
+      document.getElementById("formInverterCapacity").value = record[FIELDS.INVERTER_CAPACITY] !== undefined ? record[FIELDS.INVERTER_CAPACITY] : "";
+      document.getElementById("formBatteryCapacity").value = record[FIELDS.BATTERY_CAPACITY] !== undefined ? record[FIELDS.BATTERY_CAPACITY] : "-";
+      document.getElementById("formBatteryPower").value = record[FIELDS.BATTERY_POWER] !== undefined ? record[FIELDS.BATTERY_POWER] : "-";
+      document.getElementById("formGridConnection").value = record[FIELDS.GRID_CONNECTION] || "1P - OnGrid";
+      document.getElementById("formSystemStatus").value = record[FIELDS.SYSTEM_STATUS] || "Operational";
+      document.getElementById("formGridOperator").value = record[FIELDS.GRID_OPERATOR] || "";
+
+      AppUI.pendingFormFiles = [];
+      AppUI.pendingNetMeterFile = null;
+      AppUI.pendingRemoveNetMeter = false;
+      AppUI.renderFormPhotosPreview(record);
+      AppUI.renderFormNetMeterPreview(record);
+
+      AppUI.updateFormRatioPreview();
+      document.getElementById("formPlantIdError").textContent = "";
+
+      modalOverlay.classList.add("active");
+    }
+
+    static async renderFormPhotosPreview(existingRecord) {
+      const container = document.getElementById("formSiteImagesPreview");
+      if (!container) return;
+
+      if (Array.isArray(AppUI.formPreviewUrls)) {
+        AppUI.formPreviewUrls.forEach(u => URL.revokeObjectURL(u));
+      }
+      AppUI.formPreviewUrls = [];
+      container.innerHTML = "";
+
+      if (existingRecord) {
+        const savedImages = await app.imageManager.getImages(existingRecord);
+        savedImages.forEach(img => {
+          const url = URL.createObjectURL(app.imageManager.toBlob(img));
+          AppUI.formPreviewUrls.push(url);
+          const chip = document.createElement("div");
+          chip.className = "form-photo-chip";
+          chip.title = `${img.fileName} (Saved)`;
+          chip.innerHTML = `
+            <img src="${url}" alt="${escapeHTML(img.fileName)}">
+            <button type="button" class="form-photo-chip-remove" title="Delete saved photo">&times;</button>
+          `;
+          chip.querySelector(".form-photo-chip-remove").onclick = async () => {
+            await app.imageManager.deleteImage(img.id);
+            AppUI.renderFormPhotosPreview(existingRecord);
+            AppUI.renderTable();
+            AppUI.renderSettings();
+            AppUI.updatePhotoExportMeta();
+          };
+          container.appendChild(chip);
+        });
+      }
+
+      AppUI.pendingFormFiles.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        AppUI.formPreviewUrls.push(url);
+        const chip = document.createElement("div");
+        chip.className = "form-photo-chip";
+        chip.title = `${file.name} (Pending upload)`;
+        chip.innerHTML = `
+          <img src="${url}" alt="${escapeHTML(file.name)}">
+          <button type="button" class="form-photo-chip-remove" title="Remove photo">&times;</button>
+        `;
+        chip.querySelector(".form-photo-chip-remove").onclick = () => {
+          AppUI.pendingFormFiles.splice(idx, 1);
+          AppUI.renderFormPhotosPreview(existingRecord);
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    static async renderFormNetMeterPreview(existingRecord) {
+      const container = document.getElementById("formNetMeterPreview");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (AppUI.pendingNetMeterFile) {
+        const f = AppUI.pendingNetMeterFile;
+        container.innerHTML = `
+          <div class="form-pdf-chip">
+            <span><strong>PDF Ready:</strong> ${escapeHTML(f.name)} (${formatBytes(f.size)})</span>
+            <button type="button" class="btn btn-sm btn-ghost text-danger" id="formNetMeterClearBtn">Remove</button>
+          </div>
+        `;
+        document.getElementById("formNetMeterClearBtn").onclick = () => {
+          AppUI.pendingNetMeterFile = null;
+          AppUI.renderFormNetMeterPreview(existingRecord);
+        };
+        return;
+      }
+
+      if (existingRecord && !AppUI.pendingRemoveNetMeter) {
+        const doc = await app.imageManager.getNetMeterDoc(existingRecord);
+        if (doc) {
+          container.innerHTML = `
+            <div class="form-pdf-chip">
+              <span><strong>Attached PDF:</strong> ${escapeHTML(doc.fileName)} (${formatBytes(doc.size)})</span>
+              <button type="button" class="btn btn-sm btn-ghost text-danger" id="formNetMeterRemoveSavedBtn">Remove</button>
+            </div>
+          `;
+          document.getElementById("formNetMeterRemoveSavedBtn").onclick = () => {
+            AppUI.pendingRemoveNetMeter = true;
+            AppUI.renderFormNetMeterPreview(existingRecord);
+          };
+        }
+      }
+    }
+
+    static updateFormRatioPreview() {
+      const dcVal = document.getElementById("formDcCapacity").value;
+      const acVal = document.getElementById("formInverterCapacity").value;
+      const ratioInput = document.getElementById("formDcAcRatio");
+
+      const dc = parseNumeric(dcVal);
+      const ac = parseNumeric(acVal);
+
+      if (dc !== null && ac !== null && ac > 0) {
+        ratioInput.value = (dc / ac).toFixed(3);
+      } else {
+        ratioInput.value = "-";
+      }
+    }
+
+    static bindModals() {
+      // Add Modal triggers
+      document.getElementById("btnOpenAddModal").onclick = () => AppUI.openAddModal();
+      document.getElementById("btnAddNewRecordFromTable").onclick = () => AppUI.openAddModal();
+
+      // Close Drawer
+      document.getElementById("drawerBtnClose").onclick = () => AppUI.closeDrawer();
+      document.getElementById("drawerOverlay").onclick = (e) => {
+        if (e.target.id === "drawerOverlay") AppUI.closeDrawer();
+      };
+
+      // Close Form Modal
+      const formOverlay = document.getElementById("formModalOverlay");
+      document.getElementById("formModalCloseBtn").onclick = () => formOverlay.classList.remove("active");
+      document.getElementById("formModalCancelBtn").onclick = () => formOverlay.classList.remove("active");
+
+      // Auto update ratio on DC / AC change
+      document.getElementById("formDcCapacity").addEventListener("input", () => AppUI.updateFormRatioPreview());
+      document.getElementById("formInverterCapacity").addEventListener("input", () => AppUI.updateFormRatioPreview());
+
+      // Submit Form (Add or Edit)
+      document.getElementById("recordForm").onsubmit = (e) => {
+        e.preventDefault();
+        AppUI.handleFormSubmit();
+      };
+
+      // Form Site Photos Upload
+      const formPhotoBox = document.getElementById("formPhotoDropzone");
+      const formPhotoInput = document.getElementById("formSiteImagesInput");
+      if (formPhotoBox && formPhotoInput) {
+        const getEditingRec = () => {
+          const idxStr = document.getElementById("formRecordIndex").value;
+          return idxStr !== "" ? app.dataManager.get(parseInt(idxStr, 10)) : null;
+        };
+        const queueFiles = (fileList) => {
+          const valid = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
+          if (valid.length > 0) {
+            AppUI.pendingFormFiles.push(...valid);
+            AppUI.renderFormPhotosPreview(getEditingRec());
+          }
+        };
+        formPhotoBox.onclick = () => formPhotoInput.click();
+        formPhotoBox.ondragover = (e) => {
+          e.preventDefault();
+          formPhotoBox.classList.add("dragover");
+        };
+        formPhotoBox.ondragleave = () => formPhotoBox.classList.remove("dragover");
+        formPhotoBox.ondrop = (e) => {
+          e.preventDefault();
+          formPhotoBox.classList.remove("dragover");
+          queueFiles(e.dataTransfer.files);
+        };
+        formPhotoInput.onchange = (e) => {
+          queueFiles(e.target.files);
+          formPhotoInput.value = "";
+        };
+      }
+
+      // Form Net Meter PDF Upload
+      const formPdfBox = document.getElementById("formNetMeterDropzone");
+      const formPdfInput = document.getElementById("formNetMeterPdfInput");
+      if (formPdfBox && formPdfInput) {
+        const getEditingRec = () => {
+          const idxStr = document.getElementById("formRecordIndex").value;
+          return idxStr !== "" ? app.dataManager.get(parseInt(idxStr, 10)) : null;
+        };
+        const setPdfFile = (file) => {
+          if (!file) return;
+          const isPdf = file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf");
+          if (!isPdf) {
+            AppUI.showToast("Please select a valid PDF file.", "danger");
+            return;
+          }
+          AppUI.pendingNetMeterFile = file;
+          AppUI.pendingRemoveNetMeter = false;
+          AppUI.renderFormNetMeterPreview(getEditingRec());
+        };
+        formPdfBox.onclick = () => formPdfInput.click();
+        formPdfBox.ondragover = (e) => {
+          e.preventDefault();
+          formPdfBox.classList.add("dragover");
+        };
+        formPdfBox.ondragleave = () => formPdfBox.classList.remove("dragover");
+        formPdfBox.ondrop = (e) => {
+          e.preventDefault();
+          formPdfBox.classList.remove("dragover");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            setPdfFile(e.dataTransfer.files[0]);
+          }
+        };
+        formPdfInput.onchange = (e) => {
+          if (e.target.files && e.target.files[0]) {
+            setPdfFile(e.target.files[0]);
+            formPdfInput.value = "";
+          }
+        };
+      }
+
+      // Close Delete Modal
+      const deleteOverlay = document.getElementById("deleteModalOverlay");
+      document.getElementById("deleteModalCloseBtn").onclick = () => deleteOverlay.classList.remove("active");
+      document.getElementById("deleteModalCancelBtn").onclick = () => deleteOverlay.classList.remove("active");
+
+      // Close Import Modal
+      const importOverlay = document.getElementById("importModalOverlay");
+      document.getElementById("importModalCloseBtn").onclick = () => importOverlay.classList.remove("active");
+      document.getElementById("importModalCancelBtn").onclick = () => importOverlay.classList.remove("active");
+    }
+
+    static async handleFormSubmit() {
+      const indexStr = document.getElementById("formRecordIndex").value;
+      const isEditing = indexStr !== "";
+      const editIndex = isEditing ? parseInt(indexStr, 10) : -1;
+
+      const plantId = document.getElementById("formPlantId").value.trim();
+      const customer = document.getElementById("formCustomer").value.trim();
+      const address = document.getElementById("formAddress").value.trim();
+      const commDate = document.getElementById("formCommissioningDate").value.trim();
+      const dcVal = document.getElementById("formDcCapacity").value.trim();
+      const acVal = document.getElementById("formInverterCapacity").value.trim();
+      const bCapVal = document.getElementById("formBatteryCapacity").value.trim();
+      const bPowVal = document.getElementById("formBatteryPower").value.trim();
+      const grid = document.getElementById("formGridConnection").value;
+      const status = document.getElementById("formSystemStatus").value;
+      const op = document.getElementById("formGridOperator").value;
+      const platform = document.getElementById("formPlatform").value;
+      const category = document.getElementById("formCategory").value;
+
+      // Validation
+      const errEl = document.getElementById("formPlantIdError");
+      errEl.textContent = "";
+
+      if (!plantId) {
+        errEl.textContent = "Plant ID is required.";
+        return;
+      }
+
+      // Check duplicate Plant ID (unless Plant ID is "N/A")
+      if (plantId.toUpperCase() !== "N/A") {
+        const all = app.dataManager.getAll();
+        const exists = all.some((r, idx) => {
+          if (isEditing && idx === editIndex) return false;
+          return (r[FIELDS.PLANT_ID] || "").toUpperCase() === plantId.toUpperCase();
+        });
+
+        if (exists) {
+          errEl.textContent = `Plant ID "${plantId}" is already registered. Duplicate IDs are prevented.`;
+          return;
+        }
+      }
+
+      // Parse numerical values safely
+      const dc = parseNumeric(dcVal) !== null ? parseNumeric(dcVal) : (dcVal || "-");
+      const ac = parseNumeric(acVal) !== null ? parseNumeric(acVal) : (acVal || "-");
+      const bCap = parseNumeric(bCapVal) !== null ? parseNumeric(bCapVal) : (bCapVal || "-");
+      const bPow = parseNumeric(bPowVal) !== null ? parseNumeric(bPowVal) : (bPowVal || "-");
+
+      const record = {
+        [FIELDS.PLANT_ID]: plantId,
+        [FIELDS.CUSTOMER]: customer,
+        [FIELDS.ADDRESS]: address || "-",
+        [FIELDS.COMMISSIONING_DATE]: commDate || "-",
+        [FIELDS.DC_CAPACITY]: dc,
+        [FIELDS.INVERTER_CAPACITY]: ac,
+        [FIELDS.DC_AC_RATIO]: `=E/F`,
+        [FIELDS.BATTERY_CAPACITY]: bCap,
+        [FIELDS.BATTERY_POWER]: bPow,
+        [FIELDS.GRID_CONNECTION]: grid,
+        [FIELDS.SYSTEM_STATUS]: status,
+        [FIELDS.GRID_OPERATOR]: op,
+        _platform: platform,
+        _sourceWorksheet: platform,
+        _sourceTable: category === CATEGORIES.EPC_PARTNER ? `EPC_Partner_Registry_${platform.split(" - ")[0]}` : `Solar_Installation_Registry_${platform.split(" - ")[0]}`,
+        _category: category
+      };
+
+      const oldRecord = isEditing ? app.dataManager.get(editIndex) : null;
+      const oldSiteKey = oldRecord ? getSiteImageKey(oldRecord) : null;
+
+      if (isEditing) {
+        app.dataManager.update(editIndex, record);
+        if (oldSiteKey) {
+          await app.imageManager.migrateSiteKey(oldSiteKey, record);
+        }
+        AppUI.showToast(`Updated installation: ${plantId}`, "success");
+      } else {
+        app.dataManager.add(record);
+        AppUI.showToast(`Added new installation: ${plantId}`, "success");
+      }
+
+      if (AppUI.pendingFormFiles && AppUI.pendingFormFiles.length > 0) {
+        const added = await app.imageManager.addImages(record, AppUI.pendingFormFiles);
+        if (added > 0) {
+          AppUI.showToast(`Attached ${added} photo(s) to ${plantId}.`, "success");
+        }
+        AppUI.pendingFormFiles = [];
+      }
+
+      if (AppUI.pendingRemoveNetMeter && !AppUI.pendingNetMeterFile) {
+        await app.imageManager.deleteNetMeterDoc(record);
+      }
+      if (AppUI.pendingNetMeterFile) {
+        const ok = await app.imageManager.saveNetMeterDoc(record, AppUI.pendingNetMeterFile);
+        if (ok) {
+          AppUI.showToast(`Attached Net Meter PDF to ${plantId}.`, "success");
+        }
+      }
+      AppUI.pendingNetMeterFile = null;
+      AppUI.pendingRemoveNetMeter = false;
+
+      document.getElementById("formModalOverlay").classList.remove("active");
+      AppUI.renderAll();
+      AppUI.updatePhotoExportMeta();
+    }
+
+    static openDeleteModal(index) {
+      const record = app.dataManager.get(index);
+      if (!record) return;
+
+      const overlay = document.getElementById("deleteModalOverlay");
+      const preview = document.getElementById("deleteRecordPreview");
+
+      preview.innerHTML = `
+        <strong>Plant ID:</strong> ${escapeHTML(record[FIELDS.PLANT_ID])}<br>
+        <strong>Customer:</strong> ${escapeHTML(record[FIELDS.CUSTOMER])}<br>
+        <strong>Capacity:</strong> ${record[FIELDS.DC_CAPACITY]} kWp • ${record[FIELDS.INVERTER_CAPACITY]} kW AC<br>
+        <strong>Platform:</strong> ${escapeHTML(record._platform)}
+      `;
+
+      document.getElementById("deleteModalConfirmBtn").onclick = async () => {
+        const siteKey = getSiteImageKey(record);
+        app.dataManager.delete(index);
+        await app.imageManager.deleteBySiteKey(siteKey);
+        overlay.classList.remove("active");
+        AppUI.showToast(`Record ${record[FIELDS.PLANT_ID]} deleted.`, "info");
+        AppUI.renderAll();
+        AppUI.updatePhotoExportMeta();
+      };
+
+      overlay.classList.add("active");
+    }
+
+    // ------------------------------------------------------------------------
+    // Import & Export Interactivity
+    // ------------------------------------------------------------------------
+    static bindImportExport() {
+      // Quick Export button in header
+      const btnQuickExport = document.getElementById("btnQuickExportExcel");
+      if (btnQuickExport) {
+        btnQuickExport.onclick = () => ExcelService.exportFullWorkbook(app.dataManager.getAll());
+      }
+
+      // Export full excel button in Import/Export tab
+      const btnExportFull = document.getElementById("btnExportFullExcel");
+      if (btnExportFull) {
+        btnExportFull.onclick = () => ExcelService.exportFullWorkbook(app.dataManager.getAll());
+      }
+
+      // Export filtered view button in table header
+      const btnExportFiltered = document.getElementById("btnExportFiltered");
+      if (btnExportFiltered) {
+        btnExportFiltered.onclick = () => {
+          const filtered = app.filterEngine.apply(app.dataManager.getAll());
+          ExcelService.exportCSV(filtered, "Filtered_Solar_Installations.csv");
+        };
+      }
+
+      // Export CSV
+      const btnExportCSV = document.getElementById("btnExportCSV");
+      if (btnExportCSV) {
+        btnExportCSV.onclick = () => ExcelService.exportCSV(app.dataManager.getAll(), "All_Solar_Installations.csv");
+      }
+
+      // Export Single Platform
+      const btnExportSingle = document.getElementById("btnExportSinglePlatform");
+      if (btnExportSingle) {
+        btnExportSingle.onclick = () => {
+          const selected = document.getElementById("exportPlatformSelect").value;
+          const all = app.dataManager.getAll();
+          let filtered;
+          if (selected === "EPC Partner Registry") {
+            filtered = all.filter(r => r._category === CATEGORIES.EPC_PARTNER);
+          } else {
+            filtered = all.filter(r => r._platform === selected);
+          }
+          ExcelService.exportCSV(filtered, `${selected.replace(/[^a-zA-Z0-9]/g, "_")}_Register.csv`);
+        };
+      }
+
+      // Export JSON Backup
+      const btnExportJSON = document.getElementById("btnExportJSONBackup");
+      if (btnExportJSON) {
+        btnExportJSON.onclick = () => {
+          const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(app.dataManager.getAll(), null, 2));
+          const dlAnchor = document.createElement("a");
+          dlAnchor.setAttribute("href", jsonStr);
+          dlAnchor.setAttribute("download", `Solar_Registry_Backup_${new Date().toISOString().split("T")[0]}.json`);
+          document.body.appendChild(dlAnchor);
+          dlAnchor.click();
+          dlAnchor.remove();
+          AppUI.showToast("Database backup downloaded.", "success");
+        };
+      }
+
+      // Download Filtered Site Photos (Table Header)
+      const btnDownloadFilteredImages = document.getElementById("btnDownloadFilteredImages");
+      if (btnDownloadFilteredImages) {
+        btnDownloadFilteredImages.onclick = () => {
+          const filtered = app.filterEngine.apply(app.dataManager.getAll());
+          app.imageManager.downloadAllForRecords(filtered, "Filtered_Site_Photos");
+        };
+      }
+
+      // Download All Site Photos (Import/Export Tab)
+      const btnExportAllSitePhotos = document.getElementById("btnExportAllSitePhotos");
+      if (btnExportAllSitePhotos) {
+        btnExportAllSitePhotos.onclick = () => {
+          app.imageManager.downloadAllForRecords(app.dataManager.getAll(), "All_Solar_Site_Photos");
+        };
+      }
+
+      // Download All Net Meter PDFs (Import/Export Tab)
+      const btnExportAllNetMeterPdfs = document.getElementById("btnExportAllNetMeterPdfs");
+      if (btnExportAllNetMeterPdfs) {
+        btnExportAllNetMeterPdfs.onclick = () => {
+          app.imageManager.downloadAllNetMeterDocs(app.dataManager.getAll(), "All_Net_Meter_PDFs");
+        };
+      }
+
+      // File Dropzone Handling
+      const dropzone = document.getElementById("excelDropzone");
+      const fileInput = document.getElementById("excelFileInput");
+
+      if (dropzone && fileInput) {
+        dropzone.onclick = () => fileInput.click();
+
+        dropzone.ondragover = (e) => {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        };
+
+        dropzone.ondragleave = () => {
+          dropzone.classList.remove("dragover");
+        };
+
+        dropzone.ondrop = (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            AppUI.processImportFile(e.dataTransfer.files[0]);
+          }
+        };
+
+        fileInput.onchange = (e) => {
+          if (e.target.files && e.target.files[0]) {
+            AppUI.processImportFile(e.target.files[0]);
+          }
+        };
+      }
+    }
+
+    static processImportFile(file) {
+      ExcelService.parseExcelFile(file, (err, result) => {
+        if (err) {
+          AppUI.showToast(`Import Failed: ${err.error}`, "danger");
+          return;
+        }
+
+        const modal = document.getElementById("importModalOverlay");
+        const body = document.getElementById("importModalBody");
+        const commitBtn = document.getElementById("importModalCommitBtn");
+
+        const records = result.importedRecords;
+        const validCount = records.length;
+
+        body.innerHTML = `
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+            <div style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
+              Workbook Analysis: ${escapeHTML(file.name)}
+            </div>
+            <div style="font-size: 0.82rem; color: #475569; line-height: 1.6;">
+              <strong>Recognized Worksheets:</strong> ${result.worksheets.map(w => `<code>${escapeHTML(w)}</code>`).join(", ")}<br>
+              <strong>Detected Installation Records:</strong> ${validCount} rows successfully extracted<br>
+              <strong>Field Verification:</strong> 12 original technical columns recognized and preserved
+            </div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <h4 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;">Extracted Records Preview (First 5):</h4>
+            <div class="table-container" style="max-height: 180px;">
+              <table class="enterprise-table" style="font-size: 0.75rem;">
+                <thead>
+                  <tr>
+                    <th>Plant ID</th>
+                    <th>Customer Name</th>
+                    <th>DC (kWp)</th>
+                    <th>Inverter AC</th>
+                    <th>Platform</th>
+                    <th>Category</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.slice(0, 5).map(r => `
+                    <tr>
+                      <td class="font-mono"><strong>${escapeHTML(r[FIELDS.PLANT_ID])}</strong></td>
+                      <td>${escapeHTML(r[FIELDS.CUSTOMER])}</td>
+                      <td class="text-right">${r[FIELDS.DC_CAPACITY]}</td>
+                      <td class="text-right">${r[FIELDS.INVERTER_CAPACITY]}</td>
+                      <td>${escapeHTML(r._platform)}</td>
+                      <td>${escapeHTML(r._category)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        commitBtn.onclick = () => {
+          const mode = document.getElementById("importModeSelect").value;
+          if (mode === "replace") {
+            app.dataManager.records = records;
+          } else if (mode === "append") {
+            app.dataManager.records = [...app.dataManager.records, ...records];
+          } else {
+            // Merge & update existing
+            const existing = [...app.dataManager.records];
+            records.forEach(newRec => {
+              const plantId = (newRec[FIELDS.PLANT_ID] || "").toUpperCase();
+              if (plantId && plantId !== "N/A") {
+                const matchIndex = existing.findIndex(r => (r[FIELDS.PLANT_ID] || "").toUpperCase() === plantId);
+                if (matchIndex !== -1) {
+                  existing[matchIndex] = newRec;
+                  return;
+                }
+              }
+              existing.push(newRec);
+            });
+            app.dataManager.records = existing;
+          }
+
+          app.dataManager.save();
+          modal.classList.remove("active");
+          AppUI.renderAll();
+          AppUI.showToast(`Imported ${records.length} records successfully (${mode} mode).`, "success");
+        };
+
+        modal.classList.add("active");
+      });
+    }
+
+    static updatePhotoExportMeta() {
+      const meta = document.getElementById("exportPhotosMeta");
+      if (meta && app.imageManager) {
+        meta.textContent = `${app.imageManager.totalCount} photo(s) stored (${formatBytes(app.imageManager.totalBytes)}) — organized into site folders`;
+      }
+      const pdfMeta = document.getElementById("exportNetMeterMeta");
+      if (pdfMeta && app.imageManager) {
+        pdfMeta.textContent = `${app.imageManager.netMeterCount} Net Meter PDF(s) stored (${formatBytes(app.imageManager.netMeterBytes)})`;
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // Site Image Lightbox Modal
+    // ------------------------------------------------------------------------
+    static bindLightbox() {
+      const overlay = document.getElementById("imageLightboxOverlay");
+      const closeBtn = document.getElementById("lightboxCloseBtn");
+      const prevBtn = document.getElementById("lightboxPrevBtn");
+      const nextBtn = document.getElementById("lightboxNextBtn");
+      const dlBtn = document.getElementById("lightboxDownloadBtn");
+      const delBtn = document.getElementById("lightboxDeleteBtn");
+
+      if (closeBtn) closeBtn.onclick = () => AppUI.closeLightbox();
+      if (overlay) {
+        overlay.onclick = (e) => {
+          if (e.target.id === "imageLightboxOverlay") AppUI.closeLightbox();
+        };
+      }
+      if (prevBtn) {
+        prevBtn.onclick = () => {
+          const st = AppUI.lightboxState;
+          if (st.images.length > 1) {
+            st.index = (st.index - 1 + st.images.length) % st.images.length;
+            AppUI.renderLightboxFrame();
+          }
+        };
+      }
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          const st = AppUI.lightboxState;
+          if (st.images.length > 1) {
+            st.index = (st.index + 1) % st.images.length;
+            AppUI.renderLightboxFrame();
+          }
+        };
+      }
+      if (dlBtn) {
+        dlBtn.onclick = () => {
+          const st = AppUI.lightboxState;
+          const img = st.images[st.index];
+          if (img) app.imageManager.downloadSingle(img, st.record);
+        };
+      }
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          const st = AppUI.lightboxState;
+          const img = st.images[st.index];
+          if (!img) return;
+          await app.imageManager.deleteImage(img.id);
+          AppUI.showToast(`Removed ${img.fileName}`, "info");
+          st.images.splice(st.index, 1);
+          if (st.images.length === 0) {
+            AppUI.closeLightbox();
+          } else {
+            if (st.index >= st.images.length) st.index = st.images.length - 1;
+            AppUI.renderLightboxFrame();
+          }
+          if (st.recordIndex !== undefined && st.recordIndex !== null) {
+            await AppUI.renderDrawerPhotos(st.record, st.recordIndex);
+          }
+          AppUI.renderTable();
+          AppUI.renderSettings();
+          AppUI.updatePhotoExportMeta();
+        };
+      }
+
+      window.addEventListener("keydown", (e) => {
+        const ol = document.getElementById("imageLightboxOverlay");
+        if (!ol || !ol.classList.contains("active")) return;
+        if (e.key === "Escape") AppUI.closeLightbox();
+        else if (e.key === "ArrowLeft" && prevBtn) prevBtn.click();
+        else if (e.key === "ArrowRight" && nextBtn) nextBtn.click();
+      });
+    }
+
+    static async openLightbox(record, startIndex = 0, recordIndex = null) {
+      const images = await app.imageManager.getImages(record);
+      if (images.length === 0) return;
+
+      AppUI.lightboxState = {
+        images,
+        index: Math.max(0, Math.min(startIndex, images.length - 1)),
+        record,
+        recordIndex,
+        activeUrl: null
+      };
+
+      AppUI.renderLightboxFrame();
+      document.getElementById("imageLightboxOverlay").classList.add("active");
+    }
+
+    static renderLightboxFrame() {
+      const st = AppUI.lightboxState;
+      const img = st.images[st.index];
+      if (!img) return;
+
+      if (st.activeUrl) URL.revokeObjectURL(st.activeUrl);
+      st.activeUrl = URL.createObjectURL(app.imageManager.toBlob(img));
+
+      document.getElementById("lightboxTitle").textContent = `${st.record[FIELDS.PLANT_ID]} — ${st.record[FIELDS.CUSTOMER]}`;
+      document.getElementById("lightboxSubtitle").textContent = img.fileName;
+      document.getElementById("lightboxImg").src = st.activeUrl;
+      document.getElementById("lightboxCounter").textContent = `${st.index + 1} / ${st.images.length}`;
+      document.getElementById("lightboxFileMeta").textContent = `${formatBytes(img.size)} • Added ${new Date(img.createdAt).toLocaleDateString()}`;
+
+      const showNav = st.images.length > 1;
+      document.getElementById("lightboxPrevBtn").style.display = showNav ? "flex" : "none";
+      document.getElementById("lightboxNextBtn").style.display = showNav ? "flex" : "none";
+    }
+
+    static closeLightbox() {
+      if (AppUI.lightboxState && AppUI.lightboxState.activeUrl) {
+        URL.revokeObjectURL(AppUI.lightboxState.activeUrl);
+        AppUI.lightboxState.activeUrl = null;
+      }
+      const overlay = document.getElementById("imageLightboxOverlay");
+      if (overlay) overlay.classList.remove("active");
+    }
+  }
+
+  // ==========================================================================
+  // 11. APPLICATION BOOTSTRAPPER
+  // ==========================================================================
+  const app = {
+    dataManager: new DataManager(),
+    imageManager: new SiteImageManager(),
+    filterEngine: new FilterEngine(),
+    ui: AppUI
+  };
+
+  // Expose app globally for inline event handlers and technical debugging
+  window.app = app;
+
+  // Launch when DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => AppUI.init());
+  } else {
+    AppUI.init();
+  }
+
+})();

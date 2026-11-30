@@ -295,7 +295,7 @@
           <div class="kpi-grid">
             
             <!-- 1. Total Installations -->
-            <div class="kpi-card" data-kpi="total-installs">
+            <div class="kpi-card kpi-card-interactive" data-kpi="total-installs" title="Click to view all solar installations">
               <div class="kpi-header">
                 <span class="kpi-title">Total Solar Installations</span>
                 <div class="kpi-icon-wrap icon-blue">
@@ -309,14 +309,17 @@
                 <span class="kpi-number" id="kpiTotalInstallations">38</span>
                 <span class="kpi-unit">Sites</span>
               </div>
-              <div class="kpi-subtext">
-                <span class="text-success" id="kpiOperationalPill">37 Active</span> • 
-                <span class="text-danger" id="kpiOfflinePill">1 Offline</span>
+              <div class="kpi-subtext kpi-subtext-action">
+                <span>
+                  <span class="text-success" id="kpiOperationalPill">37 Active</span> • 
+                  <span class="text-danger" id="kpiOfflinePill">1 Offline</span>
+                </span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
             <!-- 2. Total DC Capacity -->
-            <div class="kpi-card" data-kpi="dc-capacity">
+            <div class="kpi-card kpi-card-interactive" data-kpi="dc-capacity" title="Click to view installations sorted by DC capacity">
               <div class="kpi-header">
                 <span class="kpi-title">Total DC Capacity</span>
                 <div class="kpi-icon-wrap icon-amber">
@@ -335,13 +338,14 @@
                 <span class="kpi-number" id="kpiTotalDC">1,100.74</span>
                 <span class="kpi-unit">kWp</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span>Fleet PV Generator Capacity</span>
+                <span class="kpi-click-hint-muted">Details &rarr;</span>
               </div>
             </div>
 
             <!-- 3. Total Inverter Capacity -->
-            <div class="kpi-card" data-kpi="ac-capacity">
+            <div class="kpi-card kpi-card-interactive" data-kpi="ac-capacity" title="Click to view installations sorted by inverter AC capacity">
               <div class="kpi-header">
                 <span class="kpi-title">Total Inverter Capacity</span>
                 <div class="kpi-icon-wrap icon-cyan">
@@ -354,13 +358,14 @@
                 <span class="kpi-number" id="kpiTotalAC">920.00</span>
                 <span class="kpi-unit">kW AC</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span>Fleet Inverter Rating</span>
+                <span class="kpi-click-hint-muted">Details &rarr;</span>
               </div>
             </div>
 
             <!-- 4. Fleet DC/AC Ratio -->
-            <div class="kpi-card" data-kpi="ratio">
+            <div class="kpi-card kpi-card-interactive" data-kpi="ratio" title="Click to view installations sorted by DC/AC ratio">
               <div class="kpi-header">
                 <span class="kpi-title">Fleet DC/AC Ratio</span>
                 <div class="kpi-icon-wrap icon-purple">
@@ -375,13 +380,14 @@
                 <span class="kpi-number" id="kpiOverallRatio">1.20</span>
                 <span class="kpi-unit">ratio</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span class="text-muted">Calculated: DC Sum / Inverter Sum</span>
+                <span class="kpi-click-hint-muted">Details &rarr;</span>
               </div>
             </div>
 
             <!-- 5. Total Battery Capacity -->
-            <div class="kpi-card" data-kpi="battery-cap">
+            <div class="kpi-card kpi-card-interactive" data-kpi="battery-cap" title="Click to view battery-equipped installations">
               <div class="kpi-header">
                 <span class="kpi-title">Total Battery Capacity</span>
                 <div class="kpi-icon-wrap icon-emerald">
@@ -397,13 +403,14 @@
                 <span class="kpi-number" id="kpiTotalBatteryCap">46.20</span>
                 <span class="kpi-unit">kWh</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span id="kpiBatterySitesCount">6 Systems Equipped</span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
             <!-- 6. Total Battery Power -->
-            <div class="kpi-card" data-kpi="battery-pow">
+            <div class="kpi-card kpi-card-interactive" data-kpi="battery-pow" title="Click to view installations sorted by battery power">
               <div class="kpi-header">
                 <span class="kpi-title">Total Battery Power</span>
                 <div class="kpi-icon-wrap icon-emerald">
@@ -416,13 +423,14 @@
                 <span class="kpi-number" id="kpiTotalBatteryPower">29.76</span>
                 <span class="kpi-unit">kW</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span>Inverter Battery Discharge Power</span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
             <!-- 7. Operational Systems -->
-            <div class="kpi-card" data-kpi="operational">
+            <div class="kpi-card kpi-card-interactive" data-kpi="operational" title="Click to view all active online and operational systems">
               <div class="kpi-header">
                 <span class="kpi-title">Operational Systems</span>
                 <div class="kpi-icon-wrap icon-success">
@@ -436,13 +444,14 @@
                 <span class="kpi-number text-success" id="kpiOperationalCount">37</span>
                 <span class="kpi-unit">Online</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span id="kpiOperationalPct">97.4% Fleet Uptime</span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
             <!-- 8. Offline Systems -->
-            <div class="kpi-card" data-kpi="offline">
+            <div class="kpi-card kpi-card-interactive" data-kpi="offline" title="Click to inspect offline system issues">
               <div class="kpi-header">
                 <span class="kpi-title">Offline Systems</span>
                 <div class="kpi-icon-wrap icon-danger">
@@ -455,15 +464,16 @@
               </div>
               <div class="kpi-value-row">
                 <span class="kpi-number text-danger" id="kpiOfflineCount">1</span>
-                <span class="kpi-unit">Issue</span>
+                <span class="kpi-unit" id="kpiOfflineUnit">Issue</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span class="text-danger" id="kpiOfflinePlantId">EPE240164 (Welimada)</span>
+                <span class="kpi-click-hint">View Issue &rarr;</span>
               </div>
             </div>
 
             <!-- 9. Hybrid Systems -->
-            <div class="kpi-card" data-kpi="hybrid">
+            <div class="kpi-card kpi-card-interactive" data-kpi="hybrid" title="Click to view all hybrid energy systems">
               <div class="kpi-header">
                 <span class="kpi-title">Hybrid Energy Systems</span>
                 <div class="kpi-icon-wrap icon-indigo">
@@ -477,13 +487,14 @@
                 <span class="kpi-number" id="kpiHybridCount">8</span>
                 <span class="kpi-unit">Sites</span>
               </div>
-              <div class="kpi-subtext">
+              <div class="kpi-subtext kpi-subtext-action">
                 <span>Solar PV + Storage Integrated</span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
             <!-- 10. Grid Topology (OnGrid / OffGrid) -->
-            <div class="kpi-card" data-kpi="topology">
+            <div class="kpi-card kpi-card-interactive" data-kpi="topology" title="Click to view grid topology and phase breakdown">
               <div class="kpi-header">
                 <span class="kpi-title">Grid Topology</span>
                 <div class="kpi-icon-wrap icon-teal">
@@ -499,9 +510,12 @@
                 <span class="kpi-number" id="kpiOnGridCount">35</span>
                 <span class="kpi-unit">OnGrid</span>
               </div>
-              <div class="kpi-subtext">
-                <span id="kpiOffGridCount">3 OffGrid / Hybrid</span> • 
-                <span id="kpiThreePhaseCount">13 3-Phase</span>
+              <div class="kpi-subtext kpi-subtext-action">
+                <span>
+                  <span id="kpiOffGridCount">3 OffGrid / Hybrid</span> • 
+                  <span id="kpiThreePhaseCount">13 3-Phase</span>
+                </span>
+                <span class="kpi-click-hint-muted">View &rarr;</span>
               </div>
             </div>
 
@@ -681,6 +695,30 @@
         </section>
 
         <!-- ========================================== -->
+        <!-- VIEW 1B: OFFLINE & SYSTEM ISSUES           -->
+        <!-- ========================================== -->
+        <section class="view-section" id="view-issues">
+          <div class="table-view-header">
+            <div>
+              <h2 class="view-heading">Offline Systems &amp; Issue Diagnostics</h2>
+              <p class="view-subheading" id="issuesViewSubtitle">Inspect site faults, log diagnostic notes, resolve status, or notify technicians</p>
+            </div>
+            <div class="header-action-group">
+              <button class="btn btn-outline" id="btnBackToDashboardFromIssues">
+                <span>&larr; Back to Dashboard</span>
+              </button>
+              <button class="btn btn-secondary" id="btnOpenOfflineInTable">
+                <span>View in Table</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="issues-list-container" id="issuesListContainer">
+            <!-- Rendered via JS -->
+          </div>
+        </section>
+
+        <!-- ========================================== -->
         <!-- VIEW 2: INSTALLATIONS / PLATFORMS TABLE    -->
         <!-- ========================================== -->
         <section class="view-section" id="view-installations">
@@ -713,9 +751,34 @@
                   <line x1="12" y1="5" x2="12" y2="19"/>
                   <line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                <span>Add Installation</span>
+                <span id="btnAddNewRecordFromTableLabel">Add Installation</span>
               </button>
             </div>
+          </div>
+
+          <!-- EPC Partner Registry Quick Action & Filter Strip (Visible only in #epc-partners) -->
+          <div class="epc-partner-banner" id="epcPartnerBanner" style="display: none;">
+            <div class="epc-partner-banner-left">
+              <div class="epc-partner-banner-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div>
+                <div class="epc-partner-banner-title">EPE &amp; EPC Partner Directory <span class="badge" id="epcPartnerBannerCount">2 Partners</span></div>
+                <div class="epc-partner-chips-row" id="epcPartnerChipsRow"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnQuickAddEpcPartner">
+              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Add EPE Partner</span>
+            </button>
           </div>
 
           <!-- Advanced Multi-Filter & Search Bar Panel -->
@@ -746,6 +809,8 @@
                 <label for="filterStatus">Status:</label>
                 <select id="filterStatus" class="form-select">
                   <option value="ALL">All Statuses</option>
+                  <option value="ACTIVE_ALL">Active (Online / Operational)</option>
+                  <option value="Online">Online</option>
                   <option value="Operational">Operational</option>
                   <option value="Offline">Offline</option>
                   <option value="Under Construction">Under Construction</option>
@@ -787,10 +852,13 @@
                 <label for="filterGridConnection">Grid Connection:</label>
                 <select id="filterGridConnection" class="form-select">
                   <option value="ALL">All Types</option>
+                  <option value="HYBRID_ALL">All Hybrid Systems</option>
+                  <option value="ONGRID_ALL">All OnGrid Systems</option>
                   <option value="1P - OnGrid">1P - OnGrid</option>
                   <option value="3P - OnGrid">3P - OnGrid</option>
                   <option value="1P - OffGrid / Hybrid">1P - OffGrid / Hybrid</option>
                   <option value="1P - OnGrid / Hybrid">1P - OnGrid / Hybrid</option>
+                  <option value="3P - OnGrid / Hybrid">3P - OnGrid / Hybrid</option>
                 </select>
               </div>
 
@@ -1480,22 +1548,38 @@
               <label for="formCategory" class="required-label">Record Category:</label>
               <select id="formCategory" class="form-select" required>
                 <option value="Solar Installation Registry">Solar Installation Registry</option>
-                <option value="EPC Partner Registry">EPC Partner Registry (Hybrid)</option>
+                <option value="EPC Partner Registry">EPC Partner Registry (EPE Partner)</option>
               </select>
+            </div>
+          </div>
+
+          <!-- Row 1B: EPE / EPC Partner Details (Shown when EPC Partner Registry selected) -->
+          <div class="form-grid-2 form-partner-box" id="formPartnerFieldsRow" style="display: none;">
+            <div class="form-group">
+              <label for="formEpcPartnerName">EPE / EPC Partner Name (Company or Partner):</label>
+              <input type="text" id="formEpcPartnerName" class="form-input" list="epcPartnerSuggestions" placeholder="e.g. EPE Partner / Sub-Contractor Name">
+              <datalist id="epcPartnerSuggestions"></datalist>
+              <span class="form-hint">Tag an EPC partner company or leave blank if Customer is the partner.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="formPartnerContact">Partner Contact / Phone (Optional):</label>
+              <input type="text" id="formPartnerContact" class="form-input" placeholder="e.g. 077 123 4567 or email">
+              <span class="form-hint">Optional coordinator contact details for WhatsApp &amp; reference.</span>
             </div>
           </div>
 
           <!-- Row 2: Plant ID & Customer Name -->
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="formPlantId" class="required-label">1. Plant ID:</label>
+              <label for="formPlantId" id="formPlantIdLabel" class="required-label">1. Plant ID:</label>
               <input type="text" id="formPlantId" class="form-input" placeholder="e.g. EPE260070 or N/A" required>
-              <span class="form-hint">Enter custom ID or "N/A" for partner records. Duplicates prevented.</span>
+              <span class="form-hint" id="formPlantIdHint">Enter custom ID or "N/A" for partner records. Duplicates prevented.</span>
               <span class="form-error" id="formPlantIdError"></span>
             </div>
 
             <div class="form-group">
-              <label for="formCustomer" class="required-label">2. Customer / Owner Name:</label>
+              <label for="formCustomer" id="formCustomerLabel" class="required-label">2. Customer / Owner Name:</label>
               <input type="text" id="formCustomer" class="form-input" placeholder="e.g. N. R. Priyadarshana" required>
               <span class="form-hint">Preserve exact naming and formatting.</span>
             </div>
@@ -1503,20 +1587,24 @@
 
           <!-- Row 3: Site Address -->
           <div class="form-group">
-            <label for="formAddress" class="required-label">3. Site Address:</label>
+            <label for="formAddress" id="formAddressLabel" class="required-label">3. Site Address:</label>
             <input type="text" id="formAddress" class="form-input" placeholder="e.g. No. 123/1, Ihala Bope, Padukka or '-'" required>
           </div>
 
           <!-- Row 4: Commissioning Date & Status -->
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="formCommissioningDate" class="required-label">4. Commissioning Date:</label>
+              <label for="formCommissioningDate" id="formCommissioningDateLabel" class="required-label">4. Commissioning Date:</label>
               <input type="date" id="formCommissioningDate" class="form-input" required>
             </div>
 
             <div class="form-group">
-              <label for="formSystemStatus" class="required-label">11. System Status:</label>
+              <div class="status-label-row">
+                <label for="formSystemStatus" class="required-label">11. System Status:</label>
+                <span id="formStatusLiveBadge"></span>
+              </div>
               <select id="formSystemStatus" class="form-select" required>
+                <option value="Online">Online</option>
                 <option value="Operational">Operational</option>
                 <option value="Offline">Offline</option>
                 <option value="Under Construction">Under Construction</option>
@@ -1529,12 +1617,12 @@
           <!-- Row 5: DC & Inverter Capacities & Ratio Preview -->
           <div class="form-grid-3">
             <div class="form-group">
-              <label for="formDcCapacity" class="required-label">5. DC Capacity (kWp):</label>
+              <label for="formDcCapacity" id="formDcCapacityLabel" class="required-label">5. DC Capacity (kWp):</label>
               <input type="text" id="formDcCapacity" class="form-input" placeholder="e.g. 9.36 or '-'" required>
             </div>
 
             <div class="form-group">
-              <label for="formInverterCapacity" class="required-label">6. Inverter Capacity (kW AC):</label>
+              <label for="formInverterCapacity" id="formInverterCapacityLabel" class="required-label">6. Inverter Capacity (kW AC):</label>
               <input type="text" id="formInverterCapacity" class="form-input" placeholder="e.g. 8.0 or '-'" required>
             </div>
 
@@ -1581,6 +1669,29 @@
                 <option value="LECO">LECO</option>
                 <option value="">Blank / Unspecified</option>
               </select>
+            </div>
+          </div>
+
+          <!-- Row 7B: Issue / Fault Diagnostics (Optional) -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="formIssueCategory">Issue / Fault Category (Optional):</label>
+              <select id="formIssueCategory" class="form-select">
+                <option value="">None / No Issue</option>
+                <option value="Communication / Data Logger Offline">Communication / Data Logger Offline</option>
+                <option value="Inverter Fault / Alarm">Inverter Fault / Alarm</option>
+                <option value="Grid Outage / Breaker Trip">Grid Outage / Breaker Trip</option>
+                <option value="DC / PV String Issue">DC / PV String Issue</option>
+                <option value="Battery / BMS Issue">Battery / BMS Issue</option>
+                <option value="Scheduled Maintenance">Scheduled Maintenance</option>
+                <option value="Pending Site Inspection">Pending Site Inspection</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="formIssueNotes">Issue Details / Engineering Notes:</label>
+              <input type="text" id="formIssueNotes" class="form-input" placeholder="e.g. WiFi logger offline or inverter trip reason...">
             </div>
           </div>
 

@@ -1429,7 +1429,7 @@
         if (bPow !== null) totalBatteryPower += bPow;
 
         const status = (r[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase();
-        if (status === "operational") operationalCount++;
+        if (status === "operational" || status === "online") operationalCount++;
         else if (status === "offline") offlineCount++;
 
         const grid = (r[FIELDS.GRID_CONNECTION] || "").toLowerCase();
@@ -1816,20 +1816,38 @@
       XLSX.utils.book_append_sheet(wb, wsHuawei, PLATFORMS.HUAWEI);
 
       // 3. Sungrow - iSolarCloud Worksheet
-      const sungrowMain = records.filter(r => r._platform === PLATFORMS.SUNGROW);
+      const sungrowMain = records.filter(r => r._platform === PLATFORMS.SUNGROW && r._category !== CATEGORIES.EPC_PARTNER);
+      const sungrowPartner = records.filter(r => r._platform === PLATFORMS.SUNGROW && r._category === CATEGORIES.EPC_PARTNER);
       const wsSungrowData = [headers];
       sungrowMain.forEach(r => {
         wsSungrowData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
       });
+      if (sungrowPartner.length > 0) {
+        wsSungrowData.push([]);
+        wsSungrowData.push(["EPC_Partner_Registry_Hybrid_Sungrow"]);
+        wsSungrowData.push(headers);
+        sungrowPartner.forEach(r => {
+          wsSungrowData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+        });
+      }
       const wsSungrow = XLSX.utils.aoa_to_sheet(wsSungrowData);
       XLSX.utils.book_append_sheet(wb, wsSungrow, PLATFORMS.SUNGROW);
 
       // 4. Goodwe - SEMS+ Worksheet
-      const goodweMain = records.filter(r => r._platform === PLATFORMS.GOODWE);
+      const goodweMain = records.filter(r => r._platform === PLATFORMS.GOODWE && r._category !== CATEGORIES.EPC_PARTNER);
+      const goodwePartner = records.filter(r => r._platform === PLATFORMS.GOODWE && r._category === CATEGORIES.EPC_PARTNER);
       const wsGoodweData = [headers];
       goodweMain.forEach(r => {
         wsGoodweData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
       });
+      if (goodwePartner.length > 0) {
+        wsGoodweData.push([]);
+        wsGoodweData.push(["EPC_Partner_Registry_Hybrid_Goodwe"]);
+        wsGoodweData.push(headers);
+        goodwePartner.forEach(r => {
+          wsGoodweData.push(headers.map(h => r[h] !== undefined ? r[h] : ""));
+        });
+      }
       const wsGoodwe = XLSX.utils.aoa_to_sheet(wsGoodweData);
       XLSX.utils.book_append_sheet(wb, wsGoodwe, PLATFORMS.GOODWE);
 
@@ -2109,7 +2127,11 @@
         // Status
         if (this.state.status !== "ALL") {
           const status = (record[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase();
-          if (status !== this.state.status.toLowerCase()) return false;
+          if (this.state.status === "ACTIVE_ALL") {
+            if (status !== "operational" && status !== "online") return false;
+          } else if (status !== this.state.status.toLowerCase()) {
+            return false;
+          }
         }
 
         // Operator
@@ -2125,7 +2147,13 @@
         // Grid Connection
         if (this.state.gridConnection !== "ALL") {
           const grid = (record[FIELDS.GRID_CONNECTION] || "").trim();
-          if (grid !== this.state.gridConnection) return false;
+          if (this.state.gridConnection === "HYBRID_ALL") {
+            if (!grid.toLowerCase().includes("hybrid")) return false;
+          } else if (this.state.gridConnection === "ONGRID_ALL") {
+            if (!grid.toLowerCase().includes("ongrid")) return false;
+          } else if (grid !== this.state.gridConnection) {
+            return false;
+          }
         }
 
         // Phase (1P or 3P)
@@ -2174,7 +2202,9 @@
             const val = record[f];
             return val !== null && val !== undefined && String(val).toLowerCase().includes(term);
           }) || (record._platform && record._platform.toLowerCase().includes(term))
-             || (record._category && record._category.toLowerCase().includes(term));
+             || (record._category && record._category.toLowerCase().includes(term))
+             || (record._epcPartnerName && record._epcPartnerName.toLowerCase().includes(term))
+             || (record._partnerContact && record._partnerContact.toLowerCase().includes(term));
           if (!match) return false;
         }
 
@@ -2355,6 +2385,7 @@
     static renderAll() {
       AppUI.renderSidebarCounters();
       AppUI.renderDashboard();
+      AppUI.renderIssuesView();
       AppUI.renderTable();
       AppUI.renderPortfolioAudit();
       AppUI.renderAnalytics();
@@ -2422,11 +2453,132 @@
           window.location.hash = `#${target}`;
         });
       });
+
+      // All 10 KPI cards drill-down navigation
+      document.querySelectorAll(".kpi-card[data-kpi]").forEach(card => {
+        card.addEventListener("click", () => {
+          const kpi = card.getAttribute("data-kpi");
+          AppUI.handleKpiClick(kpi);
+        });
+      });
+
+      // Issues view header buttons
+      const btnBackDash = document.getElementById("btnBackToDashboardFromIssues");
+      if (btnBackDash) {
+        btnBackDash.onclick = () => {
+          window.location.hash = "#dashboard";
+        };
+      }
+
+      const btnOpenOfflineTable = document.getElementById("btnOpenOfflineInTable");
+      if (btnOpenOfflineTable) {
+        btnOpenOfflineTable.onclick = () => {
+          app.filterEngine.clearFilters();
+          app.filterEngine.setFilter("status", "Offline");
+          AppUI.syncFilterControls();
+          window.location.hash = "#all";
+        };
+      }
+    }
+
+    static handleKpiClick(kpi) {
+      if (kpi === "offline") {
+        window.location.hash = "#issues";
+        return;
+      }
+
+      app.filterEngine.clearFilters();
+      app.filterEngine.sortField = "commissioningDate";
+      app.filterEngine.sortOrder = "desc";
+
+      let customTitle = null;
+      let customSub = null;
+      let expandAdv = false;
+
+      switch (kpi) {
+        case "total-installs":
+          customTitle = "All Solar Installations";
+          customSub = "Complete register of all solar PV & energy storage sites";
+          break;
+        case "dc-capacity":
+          app.filterEngine.sortField = "dcCapacity";
+          app.filterEngine.sortOrder = "desc";
+          customTitle = "Installations by DC Capacity (kWp)";
+          customSub = "All sites ranked from highest to lowest PV generator DC capacity";
+          break;
+        case "ac-capacity":
+          app.filterEngine.sortField = "inverterCapacity";
+          app.filterEngine.sortOrder = "desc";
+          customTitle = "Installations by Inverter AC Capacity";
+          customSub = "All sites ranked from highest to lowest nominal inverter AC rating";
+          break;
+        case "ratio":
+          app.filterEngine.sortField = "dcAcRatio";
+          app.filterEngine.sortOrder = "desc";
+          customTitle = "Installations by DC/AC Ratio";
+          customSub = "Fleet systems sorted by DC-to-AC sizing ratio";
+          break;
+        case "battery-cap":
+          app.filterEngine.setFilter("battery", "YES");
+          app.filterEngine.sortField = "batteryCapacity";
+          app.filterEngine.sortOrder = "desc";
+          customTitle = "Battery Storage Equipped Sites (kWh)";
+          customSub = "All installations with battery energy storage sorted by kWh capacity";
+          expandAdv = true;
+          break;
+        case "battery-pow":
+          app.filterEngine.setFilter("battery", "YES");
+          app.filterEngine.sortField = "batteryPower";
+          app.filterEngine.sortOrder = "desc";
+          customTitle = "Battery Storage Sites by Discharge Power (kW)";
+          customSub = "All battery-equipped sites ranked by inverter discharge power";
+          expandAdv = true;
+          break;
+        case "operational":
+          app.filterEngine.setFilter("status", "ACTIVE_ALL");
+          customTitle = "Operational & Online Systems";
+          customSub = "All active solar installations currently operating normally";
+          break;
+        case "hybrid":
+          app.filterEngine.setFilter("gridConnection", "HYBRID_ALL");
+          customTitle = "Hybrid Energy Systems";
+          customSub = "All OnGrid / OffGrid hybrid solar + storage installations";
+          expandAdv = true;
+          break;
+        case "topology":
+          app.filterEngine.setFilter("gridConnection", "ONGRID_ALL");
+          app.filterEngine.sortField = "gridConnection";
+          app.filterEngine.sortOrder = "asc";
+          customTitle = "OnGrid & Grid Topology Breakdown";
+          customSub = "All OnGrid installations grouped by 1-Phase and 3-Phase grid connection";
+          expandAdv = true;
+          break;
+      }
+
+      AppUI.syncFilterControls();
+      const advRow = document.getElementById("secondaryFilterRow");
+      if (advRow) advRow.style.display = expandAdv ? "grid" : "none";
+
+      // Update table header sort arrows
+      document.querySelectorAll(".th-sortable").forEach(el => {
+        el.classList.remove("sort-asc", "sort-desc");
+        if (el.getAttribute("data-sort") === app.filterEngine.sortField) {
+          el.classList.add(app.filterEngine.sortOrder === "asc" ? "sort-asc" : "sort-desc");
+        }
+      });
+
+      AppUI.pendingKpiMeta = customTitle ? { title: customTitle, sub: customSub } : null;
+
+      if (window.location.hash === "#all") {
+        AppUI.handleRoute();
+      } else {
+        window.location.hash = "#all";
+      }
     }
 
     static handleRoute() {
       const hash = window.location.hash.replace("#", "") || "dashboard";
-      const validViews = ["dashboard", "all", "sineng", "huawei", "sungrow", "goodwe", "epc-partners", "portfolio", "analytics", "import-export", "settings"];
+      const validViews = ["dashboard", "issues", "all", "sineng", "huawei", "sungrow", "goodwe", "epc-partners", "portfolio", "analytics", "import-export", "settings"];
       const currentRoute = validViews.includes(hash) ? hash : "dashboard";
 
       // Update Nav active classes
@@ -2451,7 +2603,9 @@
         const targetSection = document.getElementById(`view-${currentRoute}`);
         if (targetSection) targetSection.classList.add("active");
         if (titleEl) {
-          titleEl.textContent = currentRoute.charAt(0).toUpperCase() + currentRoute.slice(1).replace("-", " ");
+          titleEl.textContent = currentRoute === "issues"
+            ? "Offline Systems & Issues"
+            : currentRoute.charAt(0).toUpperCase() + currentRoute.slice(1).replace("-", " ");
         }
       }
 
@@ -2463,48 +2617,124 @@
       const pageSub = document.getElementById("tablePageSubtitle");
       const filterPlatform = document.getElementById("filterPlatform");
       const filterCat = document.getElementById("filterCategory");
+      const epcBanner = document.getElementById("epcPartnerBanner");
+      const addBtnLabel = document.getElementById("btnAddNewRecordFromTableLabel");
+      const all = app.dataManager.getAll();
+
+      if (epcBanner) epcBanner.style.display = "none";
+      if (addBtnLabel) addBtnLabel.textContent = "Add Installation";
 
       if (route === "all") {
-        pageTitle.textContent = "All Solar Installations";
-        pageSub.textContent = "Complete enterprise register across all 4 OEM portals and partner tables (38 records)";
+        if (AppUI.pendingKpiMeta) {
+          pageTitle.textContent = AppUI.pendingKpiMeta.title;
+          pageSub.textContent = AppUI.pendingKpiMeta.sub;
+          AppUI.pendingKpiMeta = null;
+        } else {
+          pageTitle.textContent = "All Solar Installations";
+          pageSub.textContent = `Complete enterprise register across all 4 OEM portals and partner tables (${all.length} records)`;
+        }
         app.filterEngine.setFilter("platform", "ALL");
         app.filterEngine.setFilter("category", "ALL");
-        if (filterPlatform) filterPlatform.value = "ALL";
-        if (filterCat) filterCat.value = "ALL";
       } else if (route === "sineng") {
+        const count = all.filter(r => r._platform === PLATFORMS.SINENG).length;
         pageTitle.textContent = "Sineng - EnjoySolar Portal";
-        pageSub.textContent = "23 Registered installations (including EPC Partner table)";
+        pageSub.textContent = `${count} Registered installation(s) (including EPC Partner table)`;
         app.filterEngine.setFilter("platform", PLATFORMS.SINENG);
         app.filterEngine.setFilter("category", "ALL");
-        if (filterPlatform) filterPlatform.value = PLATFORMS.SINENG;
       } else if (route === "huawei") {
+        const count = all.filter(r => r._platform === PLATFORMS.HUAWEI).length;
         pageTitle.textContent = "Huawei - FusionSolar Portal";
-        pageSub.textContent = "12 Registered installations (including EPC Partner table)";
+        pageSub.textContent = `${count} Registered installation(s) (including EPC Partner table)`;
         app.filterEngine.setFilter("platform", PLATFORMS.HUAWEI);
         app.filterEngine.setFilter("category", "ALL");
-        if (filterPlatform) filterPlatform.value = PLATFORMS.HUAWEI;
       } else if (route === "sungrow") {
+        const count = all.filter(r => r._platform === PLATFORMS.SUNGROW).length;
         pageTitle.textContent = "Sungrow - iSolarCloud Portal";
-        pageSub.textContent = "2 Registered installations";
+        pageSub.textContent = `${count} Registered installation(s)`;
         app.filterEngine.setFilter("platform", PLATFORMS.SUNGROW);
         app.filterEngine.setFilter("category", "ALL");
-        if (filterPlatform) filterPlatform.value = PLATFORMS.SUNGROW;
       } else if (route === "goodwe") {
+        const count = all.filter(r => r._platform === PLATFORMS.GOODWE).length;
         pageTitle.textContent = "Goodwe - SEMS+ Portal";
-        pageSub.textContent = "1 Registered commercial installation";
+        pageSub.textContent = `${count} Registered commercial installation(s)`;
         app.filterEngine.setFilter("platform", PLATFORMS.GOODWE);
         app.filterEngine.setFilter("category", "ALL");
-        if (filterPlatform) filterPlatform.value = PLATFORMS.GOODWE;
       } else if (route === "epc-partners") {
+        const epcCount = all.filter(r => r._category === CATEGORIES.EPC_PARTNER).length;
         pageTitle.textContent = "EPC Partner Registry";
-        pageSub.textContent = "Specialized hybrid partner installations (T J L D Lakmal & Mr. Dhanajaya)";
+        pageSub.textContent = `EPE & EPC hybrid partner installations — ${epcCount} partner record(s) registered`;
         app.filterEngine.setFilter("platform", "ALL");
         app.filterEngine.setFilter("category", CATEGORIES.EPC_PARTNER);
-        if (filterCat) filterCat.value = CATEGORIES.EPC_PARTNER;
+        if (epcBanner) epcBanner.style.display = "flex";
+        if (addBtnLabel) addBtnLabel.textContent = "Add EPE Partner";
       }
 
+      if (filterPlatform) filterPlatform.value = app.filterEngine.state.platform;
+      if (filterCat) filterCat.value = app.filterEngine.state.category;
+      AppUI.syncFilterControls();
+      AppUI.renderEpcPartnerBanner();
       document.getElementById("currentViewTitle").textContent = pageTitle.textContent;
       AppUI.renderTable();
+    }
+
+    static renderEpcPartnerBanner() {
+      const banner = document.getElementById("epcPartnerBanner");
+      const countEl = document.getElementById("epcPartnerBannerCount");
+      const chipsRow = document.getElementById("epcPartnerChipsRow");
+      if (!banner || !chipsRow) return;
+
+      const route = window.location.hash.replace("#", "") || "dashboard";
+      if (route !== "epc-partners") {
+        banner.style.display = "none";
+        return;
+      }
+
+      banner.style.display = "flex";
+      const epcRecords = app.dataManager.getAll().filter(r => r._category === CATEGORIES.EPC_PARTNER);
+      if (countEl) {
+        countEl.textContent = `${epcRecords.length} ${epcRecords.length === 1 ? "Record" : "Records"}`;
+      }
+      const pageSub = document.getElementById("tablePageSubtitle");
+      if (pageSub) {
+        pageSub.textContent = `EPE & EPC hybrid partner installations — ${epcRecords.length} partner record(s) registered`;
+      }
+
+      // Collect unique partner labels (prefer _epcPartnerName if set, else Customer name)
+      const labelCounts = new Map();
+      epcRecords.forEach(r => {
+        const label = (r._epcPartnerName && r._epcPartnerName.trim()) || (r[FIELDS.CUSTOMER] || "").trim();
+        if (label) labelCounts.set(label, (labelCounts.get(label) || 0) + 1);
+      });
+
+      const activeTerm = (app.filterEngine.state.searchTerm || "").trim().toLowerCase();
+      chipsRow.innerHTML = "";
+
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = `epc-partner-chip ${activeTerm === "" ? "active" : ""}`;
+      allChip.textContent = `All Partners (${epcRecords.length})`;
+      allChip.onclick = () => {
+        app.filterEngine.setFilter("searchTerm", "");
+        AppUI.syncFilterControls();
+        AppUI.renderEpcPartnerBanner();
+        AppUI.renderTable();
+      };
+      chipsRow.appendChild(allChip);
+
+      labelCounts.forEach((cnt, label) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `epc-partner-chip ${activeTerm === label.toLowerCase() ? "active" : ""}`;
+        chip.textContent = cnt > 1 ? `${label} (${cnt})` : label;
+        chip.onclick = () => {
+          const next = activeTerm === label.toLowerCase() ? "" : label;
+          app.filterEngine.setFilter("searchTerm", next);
+          AppUI.syncFilterControls();
+          AppUI.renderEpcPartnerBanner();
+          AppUI.renderTable();
+        };
+        chipsRow.appendChild(chip);
+      });
     }
 
     // ------------------------------------------------------------------------
@@ -2573,8 +2803,21 @@
       document.getElementById("kpiOperationalPct").textContent = `${uptimePct}% Fleet Uptime`;
 
       document.getElementById("kpiOfflineCount").textContent = m.offlineCount;
-      const offlineRec = records.find(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline");
-      document.getElementById("kpiOfflinePlantId").textContent = offlineRec ? `${offlineRec[FIELDS.PLANT_ID]} (${offlineRec[FIELDS.CUSTOMER]})` : "None";
+      const offlineUnitEl = document.getElementById("kpiOfflineUnit");
+      if (offlineUnitEl) offlineUnitEl.textContent = m.offlineCount === 1 ? "Issue" : "Issues";
+      const offlineRecs = records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline");
+      const offlineHintEl = document.getElementById("kpiOfflinePlantId");
+      if (offlineHintEl) {
+        if (offlineRecs.length === 0) {
+          offlineHintEl.textContent = "All Systems Online";
+        } else if (offlineRecs.length === 1) {
+          const rec = offlineRecs[0];
+          const cat = rec._issueCategory ? ` • ${rec._issueCategory}` : "";
+          offlineHintEl.textContent = `${rec[FIELDS.PLANT_ID]} (${rec[FIELDS.CUSTOMER]})${cat}`;
+        } else {
+          offlineHintEl.textContent = `${offlineRecs[0][FIELDS.PLANT_ID]} + ${offlineRecs.length - 1} more offline`;
+        }
+      }
 
       document.getElementById("kpiHybridCount").textContent = m.hybridCount;
       document.getElementById("kpiOnGridCount").textContent = m.onGridCount;
@@ -2586,6 +2829,213 @@
 
       // Render Recent Installations Preview
       AppUI.renderRecentTable(records);
+    }
+
+    static renderIssuesView() {
+      const container = document.getElementById("issuesListContainer");
+      const subtitle = document.getElementById("issuesViewSubtitle");
+      if (!container) return;
+
+      const allRecords = app.dataManager.getAll();
+      const issueRecords = allRecords
+        .map((record, origIndex) => ({ record, origIndex }))
+        .filter(({ record }) => {
+          const st = (record[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase();
+          return (st !== "operational" && st !== "online") || Boolean(record._issueNotes && record._issueNotes.trim());
+        })
+        .sort((a, b) => {
+          const aOff = (a.record[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline" ? 0 : 1;
+          const bOff = (b.record[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline" ? 0 : 1;
+          return aOff - bOff;
+        });
+
+      if (subtitle) {
+        const offlineCount = issueRecords.filter(({ record }) => (record[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline").length;
+        subtitle.textContent = `${offlineCount} offline site(s) and ${issueRecords.length} total flagged record(s) — inspect or log fault details`;
+      }
+
+      if (issueRecords.length === 0) {
+        container.innerHTML = `
+          <div class="issues-empty-card">
+            <div class="kpi-icon-wrap icon-success" style="width: 48px; height: 48px;">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">All Solar Installations Are Operational</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 440px;">
+              There are currently 0 offline sites or open diagnostic issues across the fleet.
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.location.hash='#dashboard'">Return to Dashboard</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = "";
+      issueRecords.forEach(({ record, origIndex }) => {
+        const status = (record[FIELDS.SYSTEM_STATUS] || "Offline").trim();
+        const isOffline = status.toLowerCase() === "offline";
+        const platformName = record._platform || PLATFORMS.SINENG;
+        const platformSlug = AppUI.getPlatformSlug(platformName);
+        const category = record._issueCategory || (isOffline ? "Uninvestigated / Offline Alert" : `${status} Note`);
+        const notes = record._issueNotes && record._issueNotes.trim()
+          ? record._issueNotes.trim()
+          : `Site ${record[FIELDS.PLANT_ID]} is currently marked as "${status}". Click "Edit Issue Details" below to record the root cause (e.g. inverter alarm, WiFi/4G logger offline, grid breaker trip, or maintenance note).`;
+        const updatedText = record._issueUpdatedAt
+          ? `Updated ${new Date(record._issueUpdatedAt).toLocaleString()}`
+          : "No fault log recorded yet";
+
+        const dcText = record[FIELDS.DC_CAPACITY] === "-" ? "-" : `${formatNumeric(record[FIELDS.DC_CAPACITY])} kWp`;
+        const acText = record[FIELDS.INVERTER_CAPACITY] === "-" ? "-" : `${formatNumeric(record[FIELDS.INVERTER_CAPACITY])} kW AC`;
+
+        const card = document.createElement("div");
+        card.className = `issue-card ${isOffline ? "" : "issue-warning"}`;
+        card.innerHTML = `
+          <div class="issue-card-top">
+            <div class="issue-site-identity">
+              <div class="issue-site-badges">
+                <span class="issue-plant-id">${escapeHTML(record[FIELDS.PLANT_ID])}</span>
+                ${AppUI.renderStatusPill(status)}
+                <span class="badge badge-platform badge-${platformSlug}">
+                  <img src="assets/logos/${platformSlug}.svg" alt="${escapeHTML(platformName)} logo" class="badge-platform-logo">
+                  <span>${escapeHTML(platformName)}</span>
+                </span>
+              </div>
+              <div class="issue-customer-name">${escapeHTML(record[FIELDS.CUSTOMER])}</div>
+              <div class="issue-address">${escapeHTML(record[FIELDS.ADDRESS])}</div>
+            </div>
+            <div class="issue-actions-row">
+              <button type="button" class="btn btn-sm btn-whatsapp btn-issue-whatsapp">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M12.03 2C6.5 2 2 6.46 2 11.96c0 1.94.56 3.76 1.54 5.3L2 22l4.88-1.5A10.03 10.03 0 0 0 12.03 22C17.56 22 22 17.54 22 12.04 22 6.46 17.56 2 12.03 2zm5.82 14.12c-.25.7-1.44 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.63-1.23-3.11 0-1.48.78-2.21 1.06-2.51.28-.3.61-.37.81-.37h.58c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.58.35.08.13.08.73-.17 1.43z"/>
+                </svg>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline btn-issue-drawer">Open Site Details</button>
+            </div>
+          </div>
+
+          <div class="issue-specs-strip">
+            <div class="issue-spec-item">
+              <span class="issue-spec-label">DC Capacity</span>
+              <span class="issue-spec-val">${dcText}</span>
+            </div>
+            <div class="issue-spec-item">
+              <span class="issue-spec-label">Inverter AC</span>
+              <span class="issue-spec-val">${acText}</span>
+            </div>
+            <div class="issue-spec-item">
+              <span class="issue-spec-label">Commissioned</span>
+              <span class="issue-spec-val">${escapeHTML(record[FIELDS.COMMISSIONING_DATE])}</span>
+            </div>
+            <div class="issue-spec-item">
+              <span class="issue-spec-label">Grid Connection</span>
+              <span class="issue-spec-val">${escapeHTML(record[FIELDS.GRID_CONNECTION])}</span>
+            </div>
+            <div class="issue-spec-item">
+              <span class="issue-spec-label">Grid Operator</span>
+              <span class="issue-spec-val">${escapeHTML(record[FIELDS.GRID_OPERATOR]) || "-"}</span>
+            </div>
+          </div>
+
+          <div class="issue-diagnosis-box">
+            <div class="issue-diagnosis-header">
+              <span class="issue-category-tag">${escapeHTML(category)}</span>
+              <span class="issue-updated-at">${escapeHTML(updatedText)}</span>
+            </div>
+            <div class="issue-notes-text">${escapeHTML(notes)}</div>
+          </div>
+
+          <div class="issue-editor-panel" style="display: none;">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Fault / Issue Category:</label>
+                <select class="form-select issue-edit-category">
+                  <option value="Communication / Data Logger Offline">Communication / Data Logger Offline</option>
+                  <option value="Inverter Fault / Alarm">Inverter Fault / Alarm</option>
+                  <option value="Grid Outage / Breaker Trip">Grid Outage / Breaker Trip</option>
+                  <option value="DC / PV String Issue">DC / PV String Issue</option>
+                  <option value="Battery / BMS Issue">Battery / BMS Issue</option>
+                  <option value="Scheduled Maintenance">Scheduled Maintenance</option>
+                  <option value="Pending Site Inspection">Pending Site Inspection</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>System Status:</label>
+                <select class="form-select issue-edit-status">
+                  <option value="Online">Online</option>
+                  <option value="Operational">Operational</option>
+                  <option value="Offline">Offline</option>
+                  <option value="Under Construction">Under Construction</option>
+                  <option value="Commissioning">Commissioning</option>
+                  <option value="Decommissioned">Decommissioned</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Issue Description / Action Taken:</label>
+              <textarea class="issue-edit-notes" placeholder="Describe the issue, error code, or technician findings..."></textarea>
+            </div>
+            <div class="issue-actions-row">
+              <button type="button" class="btn btn-sm btn-primary btn-issue-save">Save Issue Details</button>
+              <button type="button" class="btn btn-sm btn-secondary btn-issue-cancel">Cancel</button>
+            </div>
+          </div>
+
+          <div class="issue-card-footer">
+            <div class="issue-actions-row">
+              <button type="button" class="btn btn-sm btn-primary btn-issue-toggle-edit">Edit Issue Details</button>
+              ${isOffline ? `<button type="button" class="btn btn-sm btn-outline btn-issue-resolve">Mark as Operational</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        const editor = card.querySelector(".issue-editor-panel");
+        const catSelect = card.querySelector(".issue-edit-category");
+        const statusSelect = card.querySelector(".issue-edit-status");
+        const notesInput = card.querySelector(".issue-edit-notes");
+
+        catSelect.value = record._issueCategory || "Communication / Data Logger Offline";
+        statusSelect.value = record[FIELDS.SYSTEM_STATUS] || "Offline";
+        notesInput.value = record._issueNotes || "";
+
+        card.querySelector(".btn-issue-toggle-edit").onclick = () => {
+          editor.style.display = editor.style.display === "none" ? "flex" : "none";
+        };
+        card.querySelector(".btn-issue-cancel").onclick = () => {
+          editor.style.display = "none";
+        };
+        card.querySelector(".btn-issue-save").onclick = () => {
+          app.dataManager.update(origIndex, {
+            [FIELDS.SYSTEM_STATUS]: statusSelect.value,
+            _issueCategory: catSelect.value,
+            _issueNotes: notesInput.value.trim(),
+            _issueUpdatedAt: new Date().toISOString()
+          });
+          AppUI.showToast(`Updated issue details for ${record[FIELDS.PLANT_ID]}.`, "success");
+          AppUI.renderAll();
+        };
+
+        const resolveBtn = card.querySelector(".btn-issue-resolve");
+        if (resolveBtn) {
+          resolveBtn.onclick = () => {
+            app.dataManager.update(origIndex, {
+              [FIELDS.SYSTEM_STATUS]: "Operational",
+              _issueUpdatedAt: new Date().toISOString()
+            });
+            AppUI.showToast(`${record[FIELDS.PLANT_ID]} marked as Operational.`, "success");
+            AppUI.renderAll();
+          };
+        }
+
+        card.querySelector(".btn-issue-drawer").onclick = () => AppUI.openDrawer(origIndex);
+        card.querySelector(".btn-issue-whatsapp").onclick = () => AppUI.shareRecordOnWhatsApp(record);
+
+        container.appendChild(card);
+      });
     }
 
     static renderDashboardCharts(records) {
@@ -2627,8 +3077,8 @@
 
       // 5. System Status Distribution
       const statusCounts = [
-        { label: "Operational", value: records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational").length, color: "#10b981" },
-        { label: "Offline", value: records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "offline").length, color: "#ef4444" }
+        { label: "Online / Operational", value: records.filter(r => ["operational", "online"].includes((r[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase())).length, color: "#10b981" },
+        { label: "Offline", value: records.filter(r => (r[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase() === "offline").length, color: "#ef4444" }
       ];
       ChartEngine.renderDonutChart("chartContainerStatus", statusCounts, { centerLabel: "System Status" });
 
@@ -2723,12 +3173,12 @@
       `;
 
       sorted.forEach(r => {
+        const origIndex = records.indexOf(r);
         const plantId = r[FIELDS.PLANT_ID] === "N/A" ? `<span class="cell-plant-na">N/A</span>` : `<span class="cell-plant-id">${escapeHTML(r[FIELDS.PLANT_ID])}</span>`;
-        const statusClass = (r[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational" ? "status-operational" : "status-offline";
         const op = r[FIELDS.GRID_OPERATOR] ? `<span class="operator-badge op-${r[FIELDS.GRID_OPERATOR].toLowerCase()}">${escapeHTML(r[FIELDS.GRID_OPERATOR])}</span>` : `<span class="operator-badge op-unspecified">-</span>`;
 
         html += `
-          <tr onclick="app.ui.openDrawerByPlantId('${escapeHTML(r[FIELDS.PLANT_ID])}')">
+          <tr onclick="app.ui.openDrawer(${origIndex})">
             <td>${plantId}</td>
             <td class="cell-customer">${escapeHTML(r[FIELDS.CUSTOMER])}</td>
             <td class="cell-address">${escapeHTML(r[FIELDS.ADDRESS])}</td>
@@ -2736,7 +3186,7 @@
             <td class="cell-numeric text-right">${formatNumeric(r[FIELDS.DC_CAPACITY])} kWp</td>
             <td class="cell-numeric text-right">${formatNumeric(r[FIELDS.INVERTER_CAPACITY])} kW</td>
             <td><span class="inline-platform-cell"><img src="assets/logos/${AppUI.getPlatformSlug(r._platform)}.svg" alt="${escapeHTML(r._platform)} logo" class="inline-platform-logo"><span>${escapeHTML(r._platform.split(" - ")[0])}</span></span></td>
-            <td><span class="status-pill ${statusClass}">${escapeHTML(r[FIELDS.SYSTEM_STATUS])}</span></td>
+            <td>${AppUI.renderStatusPill(r[FIELDS.SYSTEM_STATUS])}</td>
             <td>${op}</td>
           </tr>
         `;
@@ -2744,6 +3194,21 @@
 
       html += `</tbody></table>`;
       container.innerHTML = html;
+    }
+
+    static renderStatusPill(status) {
+      const raw = (status || "Operational").trim();
+      const s = raw.toLowerCase();
+      if (s === "online" || s === "operational") {
+        return `<span class="status-pill status-operational"><span class="status-pulse-dot pulse-green"></span><span>${escapeHTML(raw)}</span></span>`;
+      }
+      if (s === "offline") {
+        return `<span class="status-pill status-offline"><span class="status-pulse-dot pulse-red"></span><span>${escapeHTML(raw)}</span></span>`;
+      }
+      if (s === "decommissioned") {
+        return `<span class="status-pill status-decommissioned"><span class="status-pulse-dot dot-muted"></span><span>${escapeHTML(raw)}</span></span>`;
+      }
+      return `<span class="status-pill status-construction"><span class="status-pulse-dot dot-amber"></span><span>${escapeHTML(raw)}</span></span>`;
     }
 
     static getPlatformSlug(platform) {
@@ -2810,8 +3275,6 @@
           const plantIdCell = record[FIELDS.PLANT_ID] === "N/A" 
             ? `<span class="cell-plant-na">N/A (Partner)</span>` 
             : `<span class="cell-plant-id">${escapeHTML(record[FIELDS.PLANT_ID])}</span>`;
-
-          const statusClass = (record[FIELDS.SYSTEM_STATUS] || "").toLowerCase() === "operational" ? "status-operational" : "status-offline";
           
           let operatorBadge = `<span class="operator-badge op-unspecified">-</span>`;
           if (record[FIELDS.GRID_OPERATOR]) {
@@ -2843,10 +3306,17 @@
               </button>
             `;
 
+          const partnerTagHtml = isPartner
+            ? `<div class="table-partner-subbadge">${escapeHTML(record._epcPartnerName && record._epcPartnerName.trim() ? `EPE Partner: ${record._epcPartnerName.trim()}` : "EPE / EPC Partner")}</div>`
+            : "";
+
           html += `
             <tr class="${partnerClass}" data-index="${origIndex}">
               <td>${plantIdCell}</td>
-              <td class="cell-customer" title="${escapeHTML(record[FIELDS.CUSTOMER])}">${escapeHTML(record[FIELDS.CUSTOMER])}</td>
+              <td class="cell-customer" title="${escapeHTML(record[FIELDS.CUSTOMER])}">
+                <div>${escapeHTML(record[FIELDS.CUSTOMER])}</div>
+                ${partnerTagHtml}
+              </td>
               <td class="cell-address" title="${escapeHTML(record[FIELDS.ADDRESS])}">${escapeHTML(record[FIELDS.ADDRESS])}</td>
               <td class="cell-date">${escapeHTML(record[FIELDS.COMMISSIONING_DATE])}</td>
               <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.DC_CAPACITY])}</td>
@@ -2855,7 +3325,7 @@
               <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.BATTERY_CAPACITY])}</td>
               <td class="cell-numeric text-right">${formatNumeric(record[FIELDS.BATTERY_POWER])}</td>
               <td><span class="grid-badge">${escapeHTML(record[FIELDS.GRID_CONNECTION])}</span></td>
-              <td><span class="status-pill ${statusClass}">${escapeHTML(record[FIELDS.SYSTEM_STATUS])}</span></td>
+              <td>${AppUI.renderStatusPill(record[FIELDS.SYSTEM_STATUS])}</td>
               <td>${operatorBadge}</td>
               <td class="text-center" onclick="event.stopPropagation();">
                 <button type="button" class="${photoBtnClass}" onclick="app.ui.openDrawer(${origIndex}, { scrollToPhotos: true })" title="View or add site photos">
@@ -2898,6 +3368,7 @@
 
       // Render Active Filter Chips
       AppUI.renderActiveFilterChips();
+      AppUI.renderEpcPartnerBanner();
     }
 
     static renderPagination(totalCount, startIndex, endIndex, totalPages) {
@@ -2953,13 +3424,17 @@
         chips.push({ key: "platform", label: `Platform: ${filters.platform}` });
       }
       if (filters.status !== "ALL") {
-        chips.push({ key: "status", label: `Status: ${filters.status}` });
+        const statusLabel = filters.status === "ACTIVE_ALL" ? "Active (Online & Operational)" : filters.status;
+        chips.push({ key: "status", label: `Status: ${statusLabel}` });
       }
       if (filters.operator !== "ALL") {
         chips.push({ key: "operator", label: `Operator: ${filters.operator}` });
       }
       if (filters.gridConnection !== "ALL") {
-        chips.push({ key: "gridConnection", label: `Connection: ${filters.gridConnection}` });
+        const gridLabel = filters.gridConnection === "HYBRID_ALL"
+          ? "All Hybrid Systems"
+          : (filters.gridConnection === "ONGRID_ALL" ? "All OnGrid Systems" : filters.gridConnection);
+        chips.push({ key: "gridConnection", label: `Connection: ${gridLabel}` });
       }
       if (filters.phase !== "ALL") {
         chips.push({ key: "phase", label: `Phase: ${filters.phase}` });
@@ -3144,8 +3619,13 @@
       if (btnClear) {
         btnClear.onclick = () => {
           app.filterEngine.clearFilters();
-          AppUI.syncFilterControls();
-          AppUI.renderTable();
+          const currentRoute = window.location.hash.replace("#", "") || "dashboard";
+          if (["sineng", "huawei", "sungrow", "goodwe", "epc-partners"].includes(currentRoute)) {
+            AppUI.setupTableRoute(currentRoute);
+          } else {
+            AppUI.syncFilterControls();
+            AppUI.renderTable();
+          }
         };
       }
 
@@ -3382,12 +3862,27 @@
       const ac = parseNumeric(record[FIELDS.INVERTER_CAPACITY]);
       const ratioDisplay = formatDCACRatio(record[FIELDS.DC_AC_RATIO], record);
 
+      const isNonOperational = (record[FIELDS.SYSTEM_STATUS] || "").trim().toLowerCase() !== "operational";
+      const hasIssueInfo = isNonOperational || Boolean(record._issueNotes && record._issueNotes.trim());
+      const issueCalloutHtml = hasIssueInfo ? `
+        <div class="drawer-issue-callout">
+          <div class="drawer-issue-callout-top">
+            <span class="drawer-issue-title">${escapeHTML(record._issueCategory || `Status Alert: ${record[FIELDS.SYSTEM_STATUS]}`)}</span>
+            <button type="button" class="btn btn-sm btn-outline" id="drawerBtnInspectIssue">Manage Issue</button>
+          </div>
+          <div class="drawer-issue-desc">${escapeHTML(record._issueNotes && record._issueNotes.trim() ? record._issueNotes : "No fault description logged yet. Click 'Manage Issue' to record the reason.")}</div>
+        </div>
+      ` : "";
+
       body.innerHTML = `
         <div class="detail-hero">
           <div class="detail-plant-id-badge">${escapeHTML(record[FIELDS.PLANT_ID])}</div>
           <div class="detail-customer-name">${escapeHTML(record[FIELDS.CUSTOMER])}</div>
           <div class="detail-address">${escapeHTML(record[FIELDS.ADDRESS])}</div>
+          ${record._epcPartnerName ? `<div class="table-partner-subbadge" style="margin-top: 8px;">EPE Partner: ${escapeHTML(record._epcPartnerName)}${record._partnerContact ? ` • ${escapeHTML(record._partnerContact)}` : ""}</div>` : (record._partnerContact ? `<div class="table-partner-subbadge" style="margin-top: 8px;">Partner Contact: ${escapeHTML(record._partnerContact)}</div>` : "")}
         </div>
+
+        ${issueCalloutHtml}
 
         <div class="detail-section" id="drawerPhotosSection">
           <div class="drawer-photos-header">
@@ -3478,7 +3973,7 @@
             </div>
             <div class="detail-field">
               <span class="detail-field-label">11. System Status</span>
-              <span class="detail-field-value">${escapeHTML(record[FIELDS.SYSTEM_STATUS])}</span>
+              <span class="detail-field-value">${AppUI.renderStatusPill(record[FIELDS.SYSTEM_STATUS])}</span>
             </div>
             <div class="detail-field">
               <span class="detail-field-label">12. Grid Operator</span>
@@ -3575,6 +4070,14 @@
             AppUI.renderSettings();
             AppUI.updatePhotoExportMeta();
           }
+        };
+      }
+
+      const btnInspectIssue = document.getElementById("drawerBtnInspectIssue");
+      if (btnInspectIssue) {
+        btnInspectIssue.onclick = () => {
+          AppUI.closeDrawer();
+          window.location.hash = "#issues";
         };
       }
 
@@ -3784,6 +4287,23 @@
         `*Grid Operator:* ${record[FIELDS.GRID_OPERATOR] || "Unspecified"}`
       ];
 
+      if (record._category === CATEGORIES.EPC_PARTNER) {
+        lines.push(`*Registry:* ${CATEGORIES.EPC_PARTNER}`);
+        if (record._epcPartnerName && record._epcPartnerName.trim()) {
+          lines.push(`*EPE Partner:* ${record._epcPartnerName.trim()}`);
+        }
+        if (record._partnerContact && record._partnerContact.trim()) {
+          lines.push(`*Partner Contact:* ${record._partnerContact.trim()}`);
+        }
+      }
+
+      if (record._issueCategory || (record._issueNotes && record._issueNotes.trim())) {
+        lines.push(`*Issue Category:* ${record._issueCategory || "-"}`);
+        if (record._issueNotes && record._issueNotes.trim()) {
+          lines.push(`*Issue Details:* ${record._issueNotes.trim()}`);
+        }
+      }
+
       const url = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
       window.open(url, "_blank", "noopener");
     }
@@ -3803,15 +4323,107 @@
     // ------------------------------------------------------------------------
     // Add / Edit Modal & Form Validation
     // ------------------------------------------------------------------------
-    static openAddModal() {
+    static populateEpcPartnerSuggestions() {
+      const datalist = document.getElementById("epcPartnerSuggestions");
+      if (!datalist) return;
+      const names = new Set();
+      app.dataManager.getAll().forEach(r => {
+        if (r._epcPartnerName && r._epcPartnerName.trim()) {
+          names.add(r._epcPartnerName.trim());
+        } else if (r._category === CATEGORIES.EPC_PARTNER && r[FIELDS.CUSTOMER]) {
+          names.add(r[FIELDS.CUSTOMER].trim());
+        }
+      });
+      datalist.innerHTML = Array.from(names)
+        .map(n => `<option value="${escapeHTML(n)}">`)
+        .join("");
+    }
+
+    static syncFormCategoryMode({ autoFillPlantId = false } = {}) {
+      const catEl = document.getElementById("formCategory");
+      const partnerRow = document.getElementById("formPartnerFieldsRow");
+      const plantIdInput = document.getElementById("formPlantId");
+      const plantIdHint = document.getElementById("formPlantIdHint");
+      const customerLabel = document.getElementById("formCustomerLabel");
+      const modalTitle = document.getElementById("formModalTitle");
+      const submitBtn = document.getElementById("formModalSubmitBtn");
+      const indexStr = document.getElementById("formRecordIndex").value;
+      const isEditing = indexStr !== "";
+
+      const isPartner = catEl && catEl.value === CATEGORIES.EPC_PARTNER;
+      if (partnerRow) partnerRow.style.display = isPartner ? "grid" : "none";
+
+      // Toggle required rules for partial EPC partner entries (e.g. Address/DC/AC optional like "-")
+      const optionalForPartner = [
+        { inputId: "formAddress", labelId: "formAddressLabel" },
+        { inputId: "formCommissioningDate", labelId: "formCommissioningDateLabel" },
+        { inputId: "formDcCapacity", labelId: "formDcCapacityLabel" },
+        { inputId: "formInverterCapacity", labelId: "formInverterCapacityLabel" }
+      ];
+      optionalForPartner.forEach(({ inputId, labelId }) => {
+        const input = document.getElementById(inputId);
+        const label = document.getElementById(labelId);
+        if (input) input.required = !isPartner;
+        if (label) label.classList.toggle("required-label", !isPartner);
+      });
+
+      if (plantIdInput) {
+        plantIdInput.required = !isPartner;
+        if (autoFillPlantId) {
+          if (isPartner && plantIdInput.value.trim() === "") {
+            plantIdInput.value = "N/A";
+          } else if (!isPartner && !isEditing && plantIdInput.value.trim().toUpperCase() === "N/A") {
+            plantIdInput.value = "";
+          }
+        }
+      }
+      const plantIdLabel = document.getElementById("formPlantIdLabel");
+      if (plantIdLabel) plantIdLabel.classList.toggle("required-label", !isPartner);
+
+      if (plantIdHint) {
+        plantIdHint.textContent = isPartner
+          ? 'Defaults to "N/A" for EPE / EPC partner records, or enter a Plant ID if assigned.'
+          : 'Enter custom ID or "N/A" for partner records. Duplicates prevented.';
+      }
+      if (customerLabel) {
+        customerLabel.textContent = isPartner
+          ? "2. Partner / Customer Name:"
+          : "2. Customer / Owner Name:";
+      }
+      if (!isEditing && modalTitle) {
+        modalTitle.textContent = isPartner ? "Add New EPE / EPC Partner" : "Add New Installation";
+      }
+      if (submitBtn) {
+        submitBtn.textContent = isPartner ? "Save EPE Partner" : "Save Installation";
+      }
+    }
+
+    static openAddModal(options = {}) {
       const modalOverlay = document.getElementById("formModalOverlay");
       const title = document.getElementById("formModalTitle");
       const form = document.getElementById("recordForm");
+      const currentRoute = window.location.hash.replace("#", "") || "dashboard";
 
       title.textContent = "Add New Installation";
       form.reset();
       document.getElementById("formRecordIndex").value = "";
       document.getElementById("formPlantIdError").textContent = "";
+
+      // Context-aware defaults based on caller options or current route
+      const targetCategory = options.defaultCategory || (currentRoute === "epc-partners" ? CATEGORIES.EPC_PARTNER : CATEGORIES.STANDARD);
+      const catSelect = document.getElementById("formCategory");
+      if (catSelect) catSelect.value = targetCategory;
+
+      const platformSelect = document.getElementById("formPlatform");
+      if (platformSelect) {
+        if (currentRoute === "sineng") platformSelect.value = PLATFORMS.SINENG;
+        else if (currentRoute === "huawei") platformSelect.value = PLATFORMS.HUAWEI;
+        else if (currentRoute === "sungrow") platformSelect.value = PLATFORMS.SUNGROW;
+        else if (currentRoute === "goodwe") platformSelect.value = PLATFORMS.GOODWE;
+      }
+
+      AppUI.populateEpcPartnerSuggestions();
+      AppUI.syncFormCategoryMode({ autoFillPlantId: true });
 
       AppUI.pendingFormFiles = [];
       AppUI.pendingNetMeterFile = null;
@@ -3821,9 +4433,13 @@
 
       // Set default commissioning date to today
       document.getElementById("formCommissioningDate").value = new Date().toISOString().split("T")[0];
+      AppUI.updateFormStatusBadge();
 
       modalOverlay.classList.add("active");
-      document.getElementById("formPlantId").focus();
+      const focusTarget = targetCategory === CATEGORIES.EPC_PARTNER
+        ? document.getElementById("formCustomer")
+        : document.getElementById("formPlantId");
+      if (focusTarget) focusTarget.focus();
     }
 
     static openEditModal(index) {
@@ -3832,11 +4448,20 @@
 
       const modalOverlay = document.getElementById("formModalOverlay");
       const title = document.getElementById("formModalTitle");
-      title.textContent = `Edit Installation: ${record[FIELDS.PLANT_ID]}`;
+      const isPartner = (record._category || CATEGORIES.STANDARD) === CATEGORIES.EPC_PARTNER;
+      title.textContent = isPartner
+        ? `Edit EPE Partner: ${record[FIELDS.CUSTOMER] || record[FIELDS.PLANT_ID]}`
+        : `Edit Installation: ${record[FIELDS.PLANT_ID]}`;
 
       document.getElementById("formRecordIndex").value = index;
       document.getElementById("formPlatform").value = record._platform || PLATFORMS.SINENG;
       document.getElementById("formCategory").value = record._category || CATEGORIES.STANDARD;
+      if (document.getElementById("formEpcPartnerName")) {
+        document.getElementById("formEpcPartnerName").value = record._epcPartnerName || "";
+      }
+      if (document.getElementById("formPartnerContact")) {
+        document.getElementById("formPartnerContact").value = record._partnerContact || "";
+      }
       document.getElementById("formPlantId").value = record[FIELDS.PLANT_ID] || "";
       document.getElementById("formCustomer").value = record[FIELDS.CUSTOMER] || "";
       document.getElementById("formAddress").value = record[FIELDS.ADDRESS] || "";
@@ -3848,6 +4473,15 @@
       document.getElementById("formGridConnection").value = record[FIELDS.GRID_CONNECTION] || "1P - OnGrid";
       document.getElementById("formSystemStatus").value = record[FIELDS.SYSTEM_STATUS] || "Operational";
       document.getElementById("formGridOperator").value = record[FIELDS.GRID_OPERATOR] || "";
+      if (document.getElementById("formIssueCategory")) {
+        document.getElementById("formIssueCategory").value = record._issueCategory || "";
+      }
+      if (document.getElementById("formIssueNotes")) {
+        document.getElementById("formIssueNotes").value = record._issueNotes || "";
+      }
+
+      AppUI.populateEpcPartnerSuggestions();
+      AppUI.syncFormCategoryMode({ autoFillPlantId: false });
 
       AppUI.pendingFormFiles = [];
       AppUI.pendingNetMeterFile = null;
@@ -3856,6 +4490,7 @@
       AppUI.renderFormNetMeterPreview(record);
 
       AppUI.updateFormRatioPreview();
+      AppUI.updateFormStatusBadge();
       document.getElementById("formPlantIdError").textContent = "";
 
       modalOverlay.classList.add("active");
@@ -3949,6 +4584,14 @@
       }
     }
 
+    static updateFormStatusBadge() {
+      const sel = document.getElementById("formSystemStatus");
+      const badgeEl = document.getElementById("formStatusLiveBadge");
+      if (sel && badgeEl) {
+        badgeEl.innerHTML = AppUI.renderStatusPill(sel.value);
+      }
+    }
+
     static updateFormRatioPreview() {
       const dcVal = document.getElementById("formDcCapacity").value;
       const acVal = document.getElementById("formInverterCapacity").value;
@@ -3968,6 +4611,10 @@
       // Add Modal triggers
       document.getElementById("btnOpenAddModal").onclick = () => AppUI.openAddModal();
       document.getElementById("btnAddNewRecordFromTable").onclick = () => AppUI.openAddModal();
+      const btnQuickAddPartner = document.getElementById("btnQuickAddEpcPartner");
+      if (btnQuickAddPartner) {
+        btnQuickAddPartner.onclick = () => AppUI.openAddModal({ defaultCategory: CATEGORIES.EPC_PARTNER });
+      }
 
       // Close Drawer
       document.getElementById("drawerBtnClose").onclick = () => AppUI.closeDrawer();
@@ -3980,9 +4627,17 @@
       document.getElementById("formModalCloseBtn").onclick = () => formOverlay.classList.remove("active");
       document.getElementById("formModalCancelBtn").onclick = () => formOverlay.classList.remove("active");
 
-      // Auto update ratio on DC / AC change
+      // Category toggle for EPC Partner mode & ratio/status previews
+      const formCategorySelect = document.getElementById("formCategory");
+      if (formCategorySelect) {
+        formCategorySelect.addEventListener("change", () => AppUI.syncFormCategoryMode({ autoFillPlantId: true }));
+      }
       document.getElementById("formDcCapacity").addEventListener("input", () => AppUI.updateFormRatioPreview());
       document.getElementById("formInverterCapacity").addEventListener("input", () => AppUI.updateFormRatioPreview());
+      const formStatusSelect = document.getElementById("formSystemStatus");
+      if (formStatusSelect) {
+        formStatusSelect.addEventListener("change", () => AppUI.updateFormStatusBadge());
+      }
 
       // Submit Form (Add or Edit)
       document.getElementById("recordForm").onsubmit = (e) => {
@@ -4078,7 +4733,12 @@
       const isEditing = indexStr !== "";
       const editIndex = isEditing ? parseInt(indexStr, 10) : -1;
 
-      const plantId = document.getElementById("formPlantId").value.trim();
+      const platform = document.getElementById("formPlatform").value;
+      const category = document.getElementById("formCategory").value;
+      const isPartner = category === CATEGORIES.EPC_PARTNER;
+
+      const rawPlantId = document.getElementById("formPlantId").value.trim();
+      const plantId = rawPlantId || (isPartner ? "N/A" : "");
       const customer = document.getElementById("formCustomer").value.trim();
       const address = document.getElementById("formAddress").value.trim();
       const commDate = document.getElementById("formCommissioningDate").value.trim();
@@ -4089,8 +4749,14 @@
       const grid = document.getElementById("formGridConnection").value;
       const status = document.getElementById("formSystemStatus").value;
       const op = document.getElementById("formGridOperator").value;
-      const platform = document.getElementById("formPlatform").value;
-      const category = document.getElementById("formCategory").value;
+      const issueCatEl = document.getElementById("formIssueCategory");
+      const issueNotesEl = document.getElementById("formIssueNotes");
+      const issueCategory = issueCatEl ? issueCatEl.value : "";
+      const issueNotes = issueNotesEl ? issueNotesEl.value.trim() : "";
+      const epcPartnerNameEl = document.getElementById("formEpcPartnerName");
+      const partnerContactEl = document.getElementById("formPartnerContact");
+      const epcPartnerName = isPartner && epcPartnerNameEl ? epcPartnerNameEl.value.trim() : "";
+      const partnerContact = isPartner && partnerContactEl ? partnerContactEl.value.trim() : "";
 
       // Validation
       const errEl = document.getElementById("formPlantIdError");
@@ -4098,7 +4764,30 @@
 
       if (!plantId) {
         errEl.textContent = "Plant ID is required.";
+        document.getElementById("formPlantId").focus();
         return;
+      }
+
+      if (!customer) {
+        AppUI.showToast(isPartner ? "Please enter Partner / Customer Name." : "Please enter Customer / Owner Name.", "danger");
+        document.getElementById("formCustomer").focus();
+        return;
+      }
+
+      if (!isPartner) {
+        const requiredFields = [
+          { val: address, id: "formAddress", label: "Site Address" },
+          { val: commDate, id: "formCommissioningDate", label: "Commissioning Date" },
+          { val: dcVal, id: "formDcCapacity", label: "DC Capacity (kWp)" },
+          { val: acVal, id: "formInverterCapacity", label: "Inverter Capacity (kW AC)" }
+        ];
+        const missing = requiredFields.find(f => !f.val);
+        if (missing) {
+          AppUI.showToast(`Please enter ${missing.label}.`, "danger");
+          const el = document.getElementById(missing.id);
+          if (el) el.focus();
+          return;
+        }
       }
 
       // Check duplicate Plant ID (unless Plant ID is "N/A")
@@ -4128,7 +4817,7 @@
         [FIELDS.COMMISSIONING_DATE]: commDate || "-",
         [FIELDS.DC_CAPACITY]: dc,
         [FIELDS.INVERTER_CAPACITY]: ac,
-        [FIELDS.DC_AC_RATIO]: `=E/F`,
+        [FIELDS.DC_AC_RATIO]: (parseNumeric(dc) !== null && parseNumeric(ac) !== null && parseNumeric(ac) > 0) ? `=E/F` : "-",
         [FIELDS.BATTERY_CAPACITY]: bCap,
         [FIELDS.BATTERY_POWER]: bPow,
         [FIELDS.GRID_CONNECTION]: grid,
@@ -4136,22 +4825,28 @@
         [FIELDS.GRID_OPERATOR]: op,
         _platform: platform,
         _sourceWorksheet: platform,
-        _sourceTable: category === CATEGORIES.EPC_PARTNER ? `EPC_Partner_Registry_${platform.split(" - ")[0]}` : `Solar_Installation_Registry_${platform.split(" - ")[0]}`,
-        _category: category
+        _sourceTable: isPartner ? `EPC_Partner_Registry_Hybrid_${platform.split(" - ")[0]}` : `Solar_Installation_Registry_${platform.split(" - ")[0]}`,
+        _category: category,
+        _epcPartnerName: epcPartnerName,
+        _partnerContact: partnerContact,
+        _issueCategory: issueCategory,
+        _issueNotes: issueNotes,
+        _issueUpdatedAt: (issueCategory || issueNotes) ? new Date().toISOString() : (isEditing && app.dataManager.get(editIndex) ? app.dataManager.get(editIndex)._issueUpdatedAt : undefined)
       };
 
       const oldRecord = isEditing ? app.dataManager.get(editIndex) : null;
       const oldSiteKey = oldRecord ? getSiteImageKey(oldRecord) : null;
+      const displayLabel = isPartner ? `${customer}${epcPartnerName ? ` (${epcPartnerName})` : ""}` : plantId;
 
       if (isEditing) {
         app.dataManager.update(editIndex, record);
         if (oldSiteKey) {
           await app.imageManager.migrateSiteKey(oldSiteKey, record);
         }
-        AppUI.showToast(`Updated installation: ${plantId}`, "success");
+        AppUI.showToast(isPartner ? `Updated EPE partner: ${displayLabel}` : `Updated installation: ${plantId}`, "success");
       } else {
         app.dataManager.add(record);
-        AppUI.showToast(`Added new installation: ${plantId}`, "success");
+        AppUI.showToast(isPartner ? `Added new EPE partner: ${displayLabel}` : `Added new installation: ${plantId}`, "success");
       }
 
       if (AppUI.pendingFormFiles && AppUI.pendingFormFiles.length > 0) {

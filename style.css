@@ -1495,13 +1495,13 @@ textarea {
   gap: 12px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1280px) {
   .fleet-platforms-bar {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
   .fleet-platforms-bar {
     grid-template-columns: 1fr;
   }
@@ -1514,9 +1514,10 @@ textarea {
   padding: 12px 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   transition: all var(--transition-fast);
+  min-width: 0;
 }
 
 .fleet-bar-item:hover {
@@ -1568,6 +1569,7 @@ textarea {
 
 .bar-details {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -1581,6 +1583,59 @@ textarea {
 .bar-sub {
   font-size: 0.72rem;
   color: var(--text-muted);
+}
+
+.fleet-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-portal-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.btn-portal-login:hover {
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+.btn-portal-login.portal-sineng:hover {
+  color: var(--color-sineng);
+  border-color: var(--color-sineng);
+  background-color: var(--color-sineng-bg);
+}
+
+.btn-portal-login.portal-huawei:hover {
+  color: var(--color-huawei);
+  border-color: var(--color-huawei);
+  background-color: var(--color-huawei-bg);
+}
+
+.btn-portal-login.portal-sungrow:hover {
+  color: var(--color-sungrow);
+  border-color: var(--color-sungrow);
+  background-color: var(--color-sungrow-bg);
+}
+
+.btn-portal-login.portal-goodwe:hover {
+  color: var(--color-goodwe);
+  border-color: var(--color-goodwe);
+  background-color: var(--color-goodwe-bg);
 }
 
 .bar-arrow {

@@ -849,6 +849,225 @@
   }
 
   // ==========================================================================
+  // 4A. STREAMING ZIP ARCHIVE HELPER (Works 100% offline & low memory for 700MB+)
+  // ==========================================================================
+  class ZipArchive {
+    static getCrcTable() {
+      if (ZipArchive._crcTable) return ZipArchive._crcTable;
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      ZipArchive._crcTable = table;
+      return table;
+    }
+
+    static crc32(uint8) {
+      const table = ZipArchive.getCrcTable();
+      let crc = 0xffffffff;
+      for (let i = 0; i < uint8.length; i++) {
+        crc = table[(crc ^ uint8[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    static getDosDateTime(date = new Date()) {
+      const dosTime = ((date.getHours() & 0x1f) << 11) | ((date.getMinutes() & 0x3f) << 5) | ((date.getSeconds() >> 1) & 0x1f);
+      const dosDate = (((Math.max(1980, date.getFullYear()) - 1980) & 0x7f) << 9) | (((date.getMonth() + 1) & 0x0f) << 5) | (date.getDate() & 0x1f);
+      return { dosTime, dosDate };
+    }
+
+    static async buildStoreZipBlob(entries, onProgress = null) {
+      const encoder = new TextEncoder();
+      const { dosTime, dosDate } = ZipArchive.getDosDateTime();
+      const parts = [];
+      const cdParts = [];
+      let offset = 0;
+      let cdSize = 0;
+      const total = entries.length || 1;
+
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const nameBytes = encoder.encode(entry.path);
+        const dataBytes = entry.buffer instanceof Uint8Array ? entry.buffer : new Uint8Array(entry.buffer);
+        const size = dataBytes.byteLength;
+        const crc = ZipArchive.crc32(dataBytes);
+
+        // Local File Header (30 bytes + filename)
+        const lfh = new Uint8Array(30 + nameBytes.length);
+        const ldv = new DataView(lfh.buffer);
+        ldv.setUint32(0, 0x04034b50, true);
+        ldv.setUint16(4, 20, true);
+        ldv.setUint16(6, 0x0800, true); // UTF-8 filename
+        ldv.setUint16(8, 0, true); // STORE
+        ldv.setUint16(10, dosTime, true);
+        ldv.setUint16(12, dosDate, true);
+        ldv.setUint32(14, crc, true);
+        ldv.setUint32(18, size, true);
+        ldv.setUint32(22, size, true);
+        ldv.setUint16(26, nameBytes.length, true);
+        ldv.setUint16(28, 0, true);
+        lfh.set(nameBytes, 30);
+
+        // Central Directory Header (46 bytes + filename)
+        const cdh = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(cdh.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, dosTime, true);
+        cdv.setUint16(14, dosDate, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+
+        parts.push(lfh, dataBytes);
+        cdParts.push(cdh);
+        offset += lfh.byteLength + size;
+        cdSize += cdh.byteLength;
+
+        if (offset + cdSize + 22 > 0xffffffff) {
+          throw new Error("Backup archive exceeds 4 GB standard ZIP limit.");
+        }
+
+        if (onProgress) onProgress(i + 1, total);
+        if (i % 4 === 3) {
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      // End of Central Directory (22 bytes)
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);
+      edv.setUint16(4, 0, true);
+      edv.setUint16(6, 0, true);
+      edv.setUint16(8, entries.length, true);
+      edv.setUint16(10, entries.length, true);
+      edv.setUint32(12, cdSize, true);
+      edv.setUint32(16, offset, true);
+      edv.setUint16(20, 0, true);
+
+      return new Blob([...parts, ...cdParts, eocd], { type: "application/zip" });
+    }
+
+    static async openReader(file) {
+      try {
+        const tailStart = Math.max(0, file.size - 65557);
+        const tailBuf = await file.slice(tailStart, file.size).arrayBuffer();
+        const tdv = new DataView(tailBuf);
+
+        let eocdPos = -1;
+        for (let p = tailBuf.byteLength - 22; p >= 0; p--) {
+          if (tdv.getUint32(p, true) === 0x06054b50) {
+            const commentLen = tdv.getUint16(p + 20, true);
+            if (p + 22 + commentLen === tailBuf.byteLength) {
+              eocdPos = p;
+              break;
+            }
+          }
+        }
+
+        if (eocdPos === -1) throw new Error("EOCD not found");
+
+        const entryCount = tdv.getUint16(eocdPos + 10, true);
+        const cdSize = tdv.getUint32(eocdPos + 12, true);
+        const cdOffset = tdv.getUint32(eocdPos + 16, true);
+        if (entryCount === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+          throw new Error("Zip64 archive requires fallback");
+        }
+
+        const cdBuf = await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+        const cdv = new DataView(cdBuf);
+        const decoder = new TextDecoder("utf-8");
+        const entries = new Map();
+
+        let pos = 0;
+        while (pos + 46 <= cdBuf.byteLength) {
+          if (cdv.getUint32(pos, true) !== 0x02014b50) break;
+          const method = cdv.getUint16(pos + 10, true);
+          const compressedSize = cdv.getUint32(pos + 20, true);
+          const uncompressedSize = cdv.getUint32(pos + 24, true);
+          const nameLen = cdv.getUint16(pos + 28, true);
+          const extraLen = cdv.getUint16(pos + 30, true);
+          const commentLen = cdv.getUint16(pos + 32, true);
+          const localHeaderOffset = cdv.getUint32(pos + 42, true);
+
+          if (method !== 0 && (method !== 8 || typeof DecompressionStream === "undefined")) {
+            throw new Error("Unsupported compression method without DecompressionStream");
+          }
+
+          const nameBytes = new Uint8Array(cdBuf, pos + 46, nameLen);
+          const name = decoder.decode(nameBytes);
+          entries.set(name, { method, compressedSize, uncompressedSize, localHeaderOffset });
+
+          pos += 46 + nameLen + extraLen + commentLen;
+        }
+
+        return {
+          has(path) {
+            return entries.has(path);
+          },
+          async readArrayBuffer(path) {
+            const meta = entries.get(path);
+            if (!meta) return null;
+            const lfhBuf = await file.slice(meta.localHeaderOffset, meta.localHeaderOffset + 30).arrayBuffer();
+            const ldv = new DataView(lfhBuf);
+            if (ldv.getUint32(0, true) !== 0x04034b50) {
+              throw new Error(`Corrupt ZIP entry header for ${path}`);
+            }
+            const nameLen = ldv.getUint16(26, true);
+            const extraLen = ldv.getUint16(28, true);
+            const dataStart = meta.localHeaderOffset + 30 + nameLen + extraLen;
+            const rawBuf = await file.slice(dataStart, dataStart + meta.compressedSize).arrayBuffer();
+
+            if (meta.method === 0) return rawBuf;
+            const ds = new DecompressionStream("deflate-raw");
+            const stream = new Blob([rawBuf]).stream().pipeThrough(ds);
+            return await new Response(stream).arrayBuffer();
+          },
+          async readText(path) {
+            const buf = await this.readArrayBuffer(path);
+            return buf ? new TextDecoder("utf-8").decode(buf) : null;
+          }
+        };
+      } catch (sliceErr) {
+        if (typeof JSZip !== "undefined") {
+          const zip = await JSZip.loadAsync(file);
+          return {
+            has(path) {
+              return Boolean(zip.file(path));
+            },
+            async readArrayBuffer(path) {
+              const entry = zip.file(path);
+              return entry ? await entry.async("arraybuffer") : null;
+            },
+            async readText(path) {
+              const entry = zip.file(path);
+              return entry ? await entry.async("string") : null;
+            }
+          };
+        }
+        throw sliceErr;
+      }
+    }
+  }
+
+  // ==========================================================================
   // 4B. SITE MEDIA & DOCUMENT STORAGE MANAGER (IndexedDB: Photos + Net Meter PDFs)
   // ==========================================================================
   class SiteImageManager {
@@ -1000,8 +1219,14 @@
       });
     }
 
+    async ensureReady() {
+      if (this.db) return true;
+      await this.init();
+      return Boolean(this.db);
+    }
+
     async getAllImages() {
-      if (!this.db) return [];
+      if (!(await this.ensureReady())) return [];
       return new Promise((resolve) => {
         const tx = this.db.transaction(this.storeName, "readonly");
         const req = tx.objectStore(this.storeName).getAll();
@@ -1115,7 +1340,7 @@
     }
 
     async getAllNetMeterDocs() {
-      if (!this.db) return [];
+      if (!(await this.ensureReady())) return [];
       return new Promise((resolve) => {
         const tx = this.db.transaction(this.netMeterStoreName, "readonly");
         const req = tx.objectStore(this.netMeterStoreName).getAll();
@@ -1320,6 +1545,84 @@
         AppUI.showToast(`Downloading ${matched.length} photos...`, "success");
       }
     }
+
+    async clearAllMedia() {
+      if (!(await this.ensureReady())) return;
+      await new Promise((resolve, reject) => {
+        const tx = this.db.transaction([this.storeName, this.netMeterStoreName], "readwrite");
+        tx.objectStore(this.storeName).clear();
+        tx.objectStore(this.netMeterStoreName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      await this.refreshStats();
+    }
+
+    putMediaRecord(storeName, record) {
+      if (!this.db) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const tx = this.db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async restoreFromBackupZip(zipReader, manifest, onProgress = null) {
+      if (!(await this.ensureReady())) {
+        return { photosRestored: 0, pdfsRestored: 0, dbUnavailable: true };
+      }
+      const photos = Array.isArray(manifest && manifest.photos) ? manifest.photos : [];
+      const docs = Array.isArray(manifest && manifest.netMeterDocs) ? manifest.netMeterDocs : [];
+      const totalItems = photos.length + docs.length;
+      let done = 0;
+
+      await this.clearAllMedia();
+
+      let photosRestored = 0;
+      for (const meta of photos) {
+        const buffer = meta && meta.archivePath ? await zipReader.readArrayBuffer(meta.archivePath) : null;
+        if (buffer) {
+          await this.putMediaRecord(this.storeName, {
+            id: meta.id || `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+            siteKey: meta.siteKey,
+            plantId: meta.plantId || "N/A",
+            customer: meta.customer || "",
+            fileName: meta.fileName || "photo.jpg",
+            mimeType: meta.mimeType || "image/jpeg",
+            size: meta.size || buffer.byteLength,
+            buffer,
+            createdAt: meta.createdAt || new Date().toISOString()
+          });
+          photosRestored++;
+        }
+        done++;
+        if (onProgress && totalItems > 0) onProgress(done, totalItems);
+      }
+
+      let pdfsRestored = 0;
+      for (const meta of docs) {
+        const buffer = meta && meta.archivePath ? await zipReader.readArrayBuffer(meta.archivePath) : null;
+        if (buffer) {
+          await this.putMediaRecord(this.netMeterStoreName, {
+            siteKey: meta.siteKey,
+            plantId: meta.plantId || "N/A",
+            customer: meta.customer || "",
+            fileName: meta.fileName || "Net_Meter_Document.pdf",
+            mimeType: meta.mimeType || "application/pdf",
+            size: meta.size || buffer.byteLength,
+            buffer,
+            createdAt: meta.createdAt || new Date().toISOString()
+          });
+          pdfsRestored++;
+        }
+        done++;
+        if (onProgress && totalItems > 0) onProgress(done, totalItems);
+      }
+
+      await this.refreshStats();
+      return { photosRestored, pdfsRestored, dbUnavailable: false };
+    }
   }
 
   // ==========================================================================
@@ -1336,7 +1639,7 @@
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             this.records = parsed;
             return;
           }
@@ -1353,6 +1656,11 @@
       } catch (err) {
         console.error("Failed to save to LocalStorage", err);
       }
+    }
+
+    clearAll() {
+      this.records = [];
+      this.save();
     }
 
     resetToSeed() {
@@ -3781,57 +4089,330 @@
         netMeterSummaryEl.textContent = `${app.imageManager.netMeterCount} PDF(s) (${formatBytes(app.imageManager.netMeterBytes)})`;
       }
 
-      // Reset to Seed Data
+      // Clear All Data (Protected by Admin Password)
+      const btnClearAll = document.getElementById("btnClearAllData");
+      if (btnClearAll) {
+        btnClearAll.onclick = () => {
+          AppUI.openAdminPasswordModal({
+            title: "Clear All System Data",
+            description: "This will permanently delete ALL installation records, ALL site photos, and ALL Net Meter PDFs stored in this browser. Enter the password to continue.",
+            confirmText: "Clear All Data",
+            onConfirmed: async () => {
+              app.dataManager.clearAll();
+              if (app.imageManager) {
+                await app.imageManager.clearAllMedia();
+              }
+              AppUI.renderAll();
+              AppUI.updatePhotoExportMeta();
+              AppUI.showToast("All system data (records, site photos, and Net Meter PDFs) cleared.", "success");
+            }
+          });
+        };
+      }
+
+      // Reset to Seed Data (Protected by Admin Password)
       const btnReset = document.getElementById("btnResetToSeedData");
       if (btnReset) {
         btnReset.onclick = () => {
-          if (confirm("Reset database to the exact original 38 records transcribed from Solar PV & Battery Register.xlsx? Any custom edits will be reverted.")) {
-            app.dataManager.resetToSeed();
-            AppUI.renderAll();
-            AppUI.showToast("Database successfully restored to original 38 factory records.", "success");
-          }
+          AppUI.openAdminPasswordModal({
+            title: "Reset to Original 38 Records",
+            description: "This will replace all current records with the original 38 factory records and clear all uploaded site photos and Net Meter PDFs. Enter the password to continue.",
+            confirmText: "Reset to 38 Records",
+            onConfirmed: async () => {
+              app.dataManager.resetToSeed();
+              if (app.imageManager) {
+                await app.imageManager.clearAllMedia();
+              }
+              AppUI.renderAll();
+              AppUI.updatePhotoExportMeta();
+              AppUI.showToast("Database restored to original 38 factory records and media cleared.", "success");
+            }
+          });
         };
       }
 
-      // Backup JSON
+      // Backup Full System (Records + Site Photos + Net Meter PDFs)
       const btnBackup = document.getElementById("btnBackupDatabase");
       if (btnBackup) {
-        btnBackup.onclick = () => {
-          const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(app.dataManager.getAll(), null, 2));
-          const dlAnchor = document.createElement("a");
-          dlAnchor.setAttribute("href", dataStr);
-          dlAnchor.setAttribute("download", `solar_pv_database_backup_${new Date().toISOString().split("T")[0]}.json`);
-          document.body.appendChild(dlAnchor);
-          dlAnchor.click();
-          dlAnchor.remove();
-          AppUI.showToast("System database backup created successfully.", "success");
-        };
+        btnBackup.onclick = () => AppUI.createFullBackup(btnBackup);
       }
 
-      // Restore JSON
+      // Restore Backup (.zip full archive or .json records-only)
       const restoreInput = document.getElementById("restoreJsonInput");
       if (restoreInput) {
-        restoreInput.onchange = (e) => {
-          const file = e.target.files[0];
+        restoreInput.onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          restoreInput.value = "";
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            try {
-              const imported = JSON.parse(event.target.result);
-              if (Array.isArray(imported)) {
-                app.dataManager.records = imported;
-                app.dataManager.save();
-                AppUI.renderAll();
-                AppUI.showToast(`Restored ${imported.length} records from backup file.`, "success");
-              } else {
-                throw new Error("Invalid JSON format");
-              }
-            } catch (err) {
-              AppUI.showToast(`Failed to restore backup: ${err.message}`, "danger");
-            }
-          };
-          reader.readAsText(file);
+          await AppUI.restoreBackupFile(file);
         };
+      }
+    }
+
+    static openAdminPasswordModal({ title, description, confirmText, onConfirmed }) {
+      const ADMIN_CLEAR_PASSWORD = "Eximius/@6628";
+      const overlay = document.getElementById("adminPasswordModalOverlay");
+      const titleEl = document.getElementById("adminPasswordModalTitle");
+      const descEl = document.getElementById("adminPasswordModalDesc");
+      const form = document.getElementById("adminPasswordForm");
+      const input = document.getElementById("adminActionPasswordInput");
+      const showCb = document.getElementById("adminActionShowPassword");
+      const errEl = document.getElementById("adminActionPasswordError");
+      const confirmBtn = document.getElementById("adminPasswordConfirmBtn");
+      const closeBtn = document.getElementById("adminPasswordCloseBtn");
+      const cancelBtn = document.getElementById("adminPasswordCancelBtn");
+      if (!overlay || !form || !input) return;
+
+      if (titleEl) titleEl.textContent = title || "Password Verification Required";
+      if (descEl) descEl.textContent = description || "Enter the administrator password to continue.";
+      if (confirmBtn) {
+        confirmBtn.textContent = confirmText || "Confirm";
+        confirmBtn.disabled = false;
+      }
+      if (errEl) errEl.textContent = "";
+      input.value = "";
+      input.type = "password";
+      if (showCb) showCb.checked = false;
+
+      const closeModal = () => {
+        overlay.classList.remove("active");
+        input.value = "";
+        if (errEl) errEl.textContent = "";
+      };
+
+      if (showCb) {
+        showCb.onchange = () => {
+          input.type = showCb.checked ? "text" : "password";
+        };
+      }
+      if (closeBtn) closeBtn.onclick = closeModal;
+      if (cancelBtn) cancelBtn.onclick = closeModal;
+      overlay.onclick = (e) => {
+        if (e.target === overlay) closeModal();
+      };
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (input.value !== ADMIN_CLEAR_PASSWORD) {
+          if (errEl) errEl.textContent = "Incorrect password. Data was not cleared.";
+          input.value = "";
+          input.focus();
+          return;
+        }
+        if (confirmBtn) confirmBtn.disabled = true;
+        try {
+          if (onConfirmed) await onConfirmed();
+          closeModal();
+        } catch (err) {
+          if (errEl) errEl.textContent = `Operation failed: ${err.message}`;
+        } finally {
+          if (confirmBtn) confirmBtn.disabled = false;
+        }
+      };
+
+      overlay.classList.add("active");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    static triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const dlAnchor = document.createElement("a");
+      dlAnchor.href = url;
+      dlAnchor.download = fileName;
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    static buildUniqueArchivePath(baseDir, siteFolder, fileName, usedPaths) {
+      const safeFolder = sanitizeFileName(siteFolder || "site");
+      const safeName = sanitizeFileName(fileName || "file");
+      let candidate = `${baseDir}/${safeFolder}/${safeName}`;
+      let counter = 1;
+      while (usedPaths.has(candidate)) {
+        candidate = `${baseDir}/${safeFolder}/${counter}_${safeName}`;
+        counter++;
+      }
+      usedPaths.add(candidate);
+      return candidate;
+    }
+
+    static async createFullBackup(triggerBtn = null) {
+      const records = app.dataManager.getAll();
+      const dateStr = new Date().toISOString().split("T")[0];
+      const labelSpan = triggerBtn ? triggerBtn.querySelector("span") : null;
+      const origLabel = labelSpan ? labelSpan.textContent : "";
+
+      const setBtnStatus = (text, busy) => {
+        if (triggerBtn) triggerBtn.disabled = busy;
+        if (labelSpan) labelSpan.textContent = text;
+      };
+
+      try {
+        setBtnStatus("Preparing backup...", true);
+
+        const allImages = app.imageManager ? await app.imageManager.getAllImages() : [];
+        const allDocs = app.imageManager ? await app.imageManager.getAllNetMeterDocs() : [];
+
+        const zipEntries = [];
+        const usedPaths = new Set();
+
+        const keyToLabel = new Map();
+        records.forEach(r => {
+          keyToLabel.set(getSiteImageKey(r), `${r[FIELDS.PLANT_ID] || "N/A"} - ${r[FIELDS.CUSTOMER] || "Site"}`);
+        });
+
+        const photoManifest = [];
+        allImages.forEach(img => {
+          const siteLabel = keyToLabel.get(img.siteKey) || img.plantId || img.siteKey || "site";
+          const archivePath = AppUI.buildUniqueArchivePath("photos", siteLabel, img.fileName, usedPaths);
+          zipEntries.push({ path: archivePath, buffer: img.buffer || new ArrayBuffer(0) });
+          photoManifest.push({
+            id: img.id,
+            siteKey: img.siteKey,
+            plantId: img.plantId,
+            customer: img.customer,
+            fileName: img.fileName,
+            mimeType: img.mimeType,
+            size: img.size,
+            createdAt: img.createdAt,
+            archivePath
+          });
+        });
+
+        const docManifest = [];
+        allDocs.forEach(doc => {
+          const siteLabel = keyToLabel.get(doc.siteKey) || doc.plantId || doc.siteKey || "site";
+          const archivePath = AppUI.buildUniqueArchivePath("net_meter_pdfs", siteLabel, doc.fileName, usedPaths);
+          zipEntries.push({ path: archivePath, buffer: doc.buffer || new ArrayBuffer(0) });
+          docManifest.push({
+            siteKey: doc.siteKey,
+            plantId: doc.plantId,
+            customer: doc.customer,
+            fileName: doc.fileName,
+            mimeType: doc.mimeType,
+            size: doc.size,
+            createdAt: doc.createdAt,
+            archivePath
+          });
+        });
+
+        const dbPayload = {
+          format: "solar_pv_full_backup_v2",
+          version: "V2.0",
+          exportedAt: new Date().toISOString(),
+          recordCount: records.length,
+          photoCount: photoManifest.length,
+          netMeterPdfCount: docManifest.length,
+          records
+        };
+
+        const encoder = new TextEncoder();
+        zipEntries.unshift(
+          { path: "database.json", buffer: encoder.encode(JSON.stringify(dbPayload, null, 2)) },
+          { path: "media_manifest.json", buffer: encoder.encode(JSON.stringify({ photos: photoManifest, netMeterDocs: docManifest }, null, 2)) }
+        );
+
+        const zipBlob = await ZipArchive.buildStoreZipBlob(zipEntries, (done, total) => {
+          const pct = Math.round((done / total) * 100);
+          setBtnStatus(`Backing up... ${pct}%`, true);
+        });
+
+        AppUI.triggerBlobDownload(zipBlob, `Solar_PV_Full_Backup_${dateStr}.zip`);
+        AppUI.showToast(
+          `Full backup created: ${records.length} records, ${photoManifest.length} photo(s), ${docManifest.length} PDF(s) (${formatBytes(zipBlob.size)}).`,
+          "success"
+        );
+      } catch (err) {
+        console.error("Full backup failed:", err);
+        AppUI.showToast(`Backup failed: ${err.message || "Out of memory or browser limit exceeded."}`, "danger");
+      } finally {
+        setBtnStatus(origLabel, false);
+      }
+    }
+
+    static async restoreBackupFile(file) {
+      const restoreBtnTargets = [
+        { el: document.getElementById("btnRestoreBackupLabel"), orig: "Restore from Backup" },
+        { el: document.getElementById("btnRestoreBackupLabelImport"), orig: "Restore Backup" }
+      ];
+
+      const setRestoreStatus = (text) => {
+        restoreBtnTargets.forEach(({ el, orig }) => {
+          const span = el ? el.querySelector("span") : null;
+          if (span) span.textContent = text || orig;
+        });
+      };
+
+      try {
+        const lowerName = (file.name || "").toLowerCase();
+        if (lowerName.endsWith(".zip")) {
+          setRestoreStatus("Reading backup...");
+          const zipReader = await ZipArchive.openReader(file);
+
+          if (!zipReader.has("database.json")) {
+            throw new Error("Invalid backup archive: missing database.json");
+          }
+          const dbText = await zipReader.readText("database.json");
+          const dbParsed = JSON.parse(dbText);
+          const records = Array.isArray(dbParsed) ? dbParsed : dbParsed.records;
+          if (!Array.isArray(records)) {
+            throw new Error("Invalid database.json format");
+          }
+
+          let manifest = null;
+          if (zipReader.has("media_manifest.json")) {
+            const manifestText = await zipReader.readText("media_manifest.json");
+            manifest = manifestText ? JSON.parse(manifestText) : null;
+          }
+
+          app.dataManager.records = records;
+          app.dataManager.save();
+
+          let photosRestored = 0;
+          let pdfsRestored = 0;
+          let dbUnavailable = false;
+          if (manifest && app.imageManager) {
+            const mediaRes = await app.imageManager.restoreFromBackupZip(zipReader, manifest, (done, total) => {
+              const pct = Math.round((done / total) * 100);
+              setRestoreStatus(`Restoring media... ${pct}%`);
+            });
+            photosRestored = mediaRes.photosRestored;
+            pdfsRestored = mediaRes.pdfsRestored;
+            dbUnavailable = mediaRes.dbUnavailable;
+          }
+
+          AppUI.renderAll();
+          AppUI.updatePhotoExportMeta();
+          if (dbUnavailable) {
+            AppUI.showToast(
+              `Restored ${records.length} records, but IndexedDB is unavailable in this browser so photos/PDFs could not be saved.`,
+              "warning"
+            );
+          } else {
+            AppUI.showToast(
+              `Restored ${records.length} records, ${photosRestored} photo(s), and ${pdfsRestored} Net Meter PDF(s).`,
+              "success"
+            );
+          }
+        } else {
+          const text = await file.text();
+          const imported = JSON.parse(text);
+          const records = Array.isArray(imported) ? imported : (imported && Array.isArray(imported.records) ? imported.records : null);
+          if (!records) {
+            throw new Error("Invalid JSON backup format");
+          }
+          app.dataManager.records = records;
+          app.dataManager.save();
+          AppUI.renderAll();
+          AppUI.showToast(`Restored ${records.length} records from JSON backup.`, "success");
+        }
+      } catch (err) {
+        console.error("Restore failed:", err);
+        AppUI.showToast(`Failed to restore backup: ${err.message}`, "danger");
+      } finally {
+        setRestoreStatus(null);
       }
     }
 
@@ -4948,19 +5529,10 @@
         };
       }
 
-      // Export JSON Backup
+      // Export Full System Backup (.zip with records, photos, and Net Meter PDFs)
       const btnExportJSON = document.getElementById("btnExportJSONBackup");
       if (btnExportJSON) {
-        btnExportJSON.onclick = () => {
-          const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(app.dataManager.getAll(), null, 2));
-          const dlAnchor = document.createElement("a");
-          dlAnchor.setAttribute("href", jsonStr);
-          dlAnchor.setAttribute("download", `Solar_Registry_Backup_${new Date().toISOString().split("T")[0]}.json`);
-          document.body.appendChild(dlAnchor);
-          dlAnchor.click();
-          dlAnchor.remove();
-          AppUI.showToast("Database backup downloaded.", "success");
-        };
+        btnExportJSON.onclick = () => AppUI.createFullBackup(btnExportJSON);
       }
 
       // Download Filtered Site Photos (Table Header)

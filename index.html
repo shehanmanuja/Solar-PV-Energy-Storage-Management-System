@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solar PV & Energy Storage Management System</title>
   <meta name="description" content="Enterprise Solar PV & Battery Energy Storage Registry & Operations Management">
-  <link id="appFavicon" rel="icon" type="image/svg+xml" href="assets/logos/logo.svg">
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="assets/logos/Eximius.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -256,12 +256,6 @@
         </div>
 
         <div class="header-right">
-          <!-- Discrepancy indicator pill -->
-          <button class="header-pill-btn discrepancy-pill" id="btnDiscrepancyHeader" title="Investigate Portfolio Summary vs Live Fleet Difference">
-            <span class="pill-dot warning"></span>
-            <span class="pill-text">Portfolio Audit Flag</span>
-          </button>
-
           <!-- Quick Action: Add Installation -->
           <button class="btn btn-primary" id="btnOpenAddModal">
             <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
@@ -531,7 +525,13 @@
                 <span class="bar-name">Sineng - EnjoySolar</span>
                 <span class="bar-sub" id="summarySineng">23 Sites • 963.78 kWp • 713 kW AC</span>
               </div>
-              <span class="bar-arrow">&rarr;</span>
+              <div class="fleet-bar-actions">
+                <a href="https://eu.enjoysolar.si-neng.com/#/login" target="_blank" rel="noopener noreferrer" class="btn-portal-login portal-sineng" title="Open Sineng EnjoySolar Login Portal">
+                  <span>Portal Login</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                <span class="bar-arrow">&rarr;</span>
+              </div>
             </div>
             <div class="fleet-bar-item" data-navigate="huawei">
               <div class="platform-logo-wrap logo-huawei">
@@ -541,7 +541,13 @@
                 <span class="bar-name">Huawei - FusionSolar</span>
                 <span class="bar-sub" id="summaryHuawei">12 Sites • 115.88 kWp • 95 kW AC</span>
               </div>
-              <span class="bar-arrow">&rarr;</span>
+              <div class="fleet-bar-actions">
+                <a href="https://intl.fusionsolar.huawei.com/pvmswebsite/login/build/index.html#/home/list" target="_blank" rel="noopener noreferrer" class="btn-portal-login portal-huawei" title="Open Huawei FusionSolar Login Portal">
+                  <span>Portal Login</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                <span class="bar-arrow">&rarr;</span>
+              </div>
             </div>
             <div class="fleet-bar-item" data-navigate="sungrow">
               <div class="platform-logo-wrap logo-sungrow">
@@ -551,7 +557,13 @@
                 <span class="bar-name">Sungrow - iSolarCloud</span>
                 <span class="bar-sub" id="summarySungrow">2 Sites • 11.10 kWp • 10 kW AC</span>
               </div>
-              <span class="bar-arrow">&rarr;</span>
+              <div class="fleet-bar-actions">
+                <a href="https://web3.isolarcloud.com.hk/#/login" target="_blank" rel="noopener noreferrer" class="btn-portal-login portal-sungrow" title="Open Sungrow iSolarCloud Login Portal">
+                  <span>Portal Login</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                <span class="bar-arrow">&rarr;</span>
+              </div>
             </div>
             <div class="fleet-bar-item" data-navigate="goodwe">
               <div class="platform-logo-wrap logo-goodwe">
@@ -561,7 +573,13 @@
                 <span class="bar-name">Goodwe - SEMS+</span>
                 <span class="bar-sub" id="summaryGoodwe">1 Site • 9.99 kWp • 8 kW AC</span>
               </div>
-              <span class="bar-arrow">&rarr;</span>
+              <div class="fleet-bar-actions">
+                <a href="https://www.semsportal.com/home/login" target="_blank" rel="noopener noreferrer" class="btn-portal-login portal-goodwe" title="Open Goodwe SEMS+ Login Portal">
+                  <span>Portal Login</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                <span class="bar-arrow">&rarr;</span>
+              </div>
             </div>
           </div>
 
@@ -730,6 +748,14 @@
               <p class="view-subheading" id="tablePageSubtitle">Complete enterprise register across all OEM portals and partner tables</p>
             </div>
             <div class="header-action-group">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" id="btnOpenOemPortal" style="display: none;">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <polyline points="15 3 21 3 21 9"/>
+                  <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                <span id="btnOpenOemPortalLabel">Portal Login</span>
+              </a>
               <button class="btn btn-outline" id="btnDownloadFilteredImages" title="Download all photos for currently listed sites">
                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
